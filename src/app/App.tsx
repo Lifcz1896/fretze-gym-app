@@ -32,7 +32,7 @@ export function App() {
     <div className="shell">
       <main className="shell__inhalt">
         {bereich === 'training' && <Training />}
-        {bereich === 'timer' && <Timer />}
+        {bereich === 'timer' && <Timer onStart={() => { /* Ablauf-Screens folgen in Schritt 2c */ }} />}
         {bereich === 'profil' && <ProfilScreen profil={profil} />}
       </main>
       <TabBar items={TABS} aktiv={bereich} onWechsel={setBereich} />
