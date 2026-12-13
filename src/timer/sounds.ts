@@ -24,7 +24,15 @@ export async function audioEntsperren(): Promise<void> {
   src.start()
 }
 
-function ton(freq: number, startIn: number, dauer: number, typ: OscillatorType = 'sine', bisFreq?: number, lautstaerke = 0.5) {
+function ton(
+  freq: number,
+  startIn: number,
+  dauer: number,
+  typ: OscillatorType = 'sine',
+  bisFreq?: number,
+  lautstaerke = 0.5,
+  anschlag = 0.01,
+) {
   if (!ctx) return
   const t0 = ctx.currentTime + startIn
   const osc = ctx.createOscillator()
@@ -33,11 +41,18 @@ function ton(freq: number, startIn: number, dauer: number, typ: OscillatorType =
   osc.frequency.setValueAtTime(freq, t0)
   if (bisFreq) osc.frequency.exponentialRampToValueAtTime(bisFreq, t0 + dauer)
   gain.gain.setValueAtTime(0.0001, t0)
-  gain.gain.exponentialRampToValueAtTime(lautstaerke, t0 + 0.01)
+  gain.gain.exponentialRampToValueAtTime(lautstaerke, t0 + anschlag)
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer)
   osc.connect(gain).connect(ctx.destination)
   osc.start(t0)
   osc.stop(t0 + dauer + 0.02)
+}
+
+/** Marimba-Klang: weicher Grundton, heller 4-facher Oberton, kurzer Anschlag. */
+function marimba(freq: number, startIn: number, dauer: number, lautstaerke = 0.45) {
+  ton(freq, startIn, dauer, 'sine', undefined, lautstaerke, 0.004)
+  ton(freq * 4, startIn, dauer * 0.25, 'sine', undefined, lautstaerke * 0.35, 0.002)
+  ton(freq * 10, startIn, dauer * 0.08, 'sine', undefined, lautstaerke * 0.12, 0.001)
 }
 
 const KLAENGE: Record<Ereignis, () => void> = {
@@ -54,8 +69,13 @@ const KLAENGE: Record<Ereignis, () => void> = {
     ton(659, 0.15, 0.14, 'triangle')
     ton(784, 0.3, 0.3, 'triangle')
   },
-  // ein langer, fallender Ton
-  rundenende: () => ton(784, 0, 0.8, 'sawtooth', 330, 0.3),
+  // fröhliche Marimba: E, G, C, E aufsteigend, der letzte klingt aus
+  rundenende: () => {
+    marimba(659, 0, 0.35)
+    marimba(784, 0.11, 0.35)
+    marimba(1047, 0.22, 0.35)
+    marimba(1319, 0.33, 1.2)
+  },
 }
 
 export function spiele(e: Ereignis): void {
