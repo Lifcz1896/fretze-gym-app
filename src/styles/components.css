@@ -187,3 +187,87 @@
 .hinweis__icon {
   flex: none;
 }
+
+/* Timer-Anzeige */
+.ta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  flex: 1;
+  justify-content: center;
+}
+.ta--belastung {
+  --ta-flaeche: var(--c-work);
+  --ta-schrift: var(--c-work-text);
+  --ta-balken: var(--c-work-bar);
+}
+.ta--pause {
+  --ta-flaeche: var(--c-rest);
+  --ta-schrift: var(--c-rest-text);
+  --ta-balken: var(--c-rest-bar);
+}
+.ta--rundenpause {
+  --ta-flaeche: var(--c-round);
+  --ta-schrift: var(--c-round-text);
+  --ta-balken: var(--c-round-bar);
+}
+.ta--countdown {
+  --ta-flaeche: transparent;
+  --ta-schrift: var(--c-muted);
+  --ta-balken: var(--c-ink);
+}
+.ta__oben {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-label);
+  color: var(--c-muted);
+  min-height: 1.4em;
+}
+.ta__etikett {
+  align-self: flex-start;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--fs-name);
+  line-height: 1;
+  padding: var(--sp-1) var(--sp-3) var(--sp-2);
+  border-radius: var(--radius);
+  background: var(--ta-flaeche);
+  color: var(--ta-schrift);
+}
+.ta__etikett--leise {
+  padding-left: 0;
+}
+.ta__zeit {
+  margin: 0;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: var(--fs-timer);
+  line-height: 0.9;
+  color: var(--c-num);
+  font-variant-numeric: tabular-nums;
+}
+.ta__balken {
+  height: var(--bar-h);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  overflow: hidden;
+}
+.ta__balken > div {
+  height: 100%;
+  background: var(--ta-balken);
+  transform-origin: left;
+}
+.ta__aktuell {
+  margin: var(--sp-2) 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-name);
+  line-height: 1.1;
+  color: var(--c-ink);
+  min-height: 1.1em;
+}
+.ta__danach {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--c-muted);
+}
