@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  // Pfad auf GitHub Pages: lifcz1896.github.io/fretze-gym-app/
+  base: '/fretze-gym-app/',
   plugins: [
     react(),
     VitePWA({
