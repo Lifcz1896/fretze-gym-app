@@ -9,6 +9,8 @@ import '@fontsource/barlow-condensed/latin-600.css'
 
 import './styles/tokens.css'
 import './styles/base.css'
+import './styles/layout.css'
+import './styles/components.css'
 import { App } from './app/App'
 import { requestPersistentStorage } from './data/storage'
 

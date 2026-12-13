@@ -48,7 +48,9 @@
 
   /* Formen */
   --radius: 4px;
-  --line: 1px solid var(--c-surface);
+  --bw: 1px;
+  --bw-strong: 2px;
+  --line: var(--bw) solid var(--c-surface);
   --touch-min: 48px;
   --button-h: 56px;
   --bar-h: 6px;

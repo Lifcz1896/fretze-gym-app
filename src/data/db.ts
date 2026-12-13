@@ -1,0 +1,20 @@
+import Dexie, { type EntityTable } from 'dexie'
+import type { Profil, Satz, Session, Workout } from './types'
+
+// Lokale Datenbank (IndexedDB) auf dem Gerät.
+export const db = new Dexie('fretze-gym') as Dexie & {
+  profil: EntityTable<Profil, 'id'>
+  workouts: EntityTable<Workout, 'id'>
+  sessions: EntityTable<Session, 'id'>
+  sets: EntityTable<Satz, 'id'>
+}
+
+db.version(1).stores({
+  profil: 'id',
+  workouts: 'id, art',
+  sessions: 'id, art, start, workoutId',
+  // [uebungId+zeitpunkt]: schnell das letzte Gewicht einer Übung finden
+  sets: 'id, sessionId, uebungId, [uebungId+zeitpunkt]',
+})
+
+export const neueId = () => crypto.randomUUID()

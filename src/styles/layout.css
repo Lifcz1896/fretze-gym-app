@@ -1,0 +1,43 @@
+/* App-Rahmen und Screens. Werte nur aus tokens.css. */
+
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell__inhalt {
+  flex: 1;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: calc(var(--sp-5) + env(safe-area-inset-top)) calc(var(--sp-5) + env(safe-area-inset-right))
+    var(--sp-6) calc(var(--sp-5) + env(safe-area-inset-left));
+}
+
+/* Screen ohne Tab-Leiste, Hauptaktion unten (z. B. Willkommen) */
+.screen--voll {
+  min-height: 100dvh;
+  padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom));
+}
+
+.screen__abstand {
+  margin-top: var(--sp-6);
+}
+
+.screen__aktion {
+  margin-top: auto;
+}
+
+/* Leerer Zustand */
+.leer {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--fs-row);
+  line-height: 1.25;
+  color: var(--c-muted);
+  margin: var(--sp-8) 0 0;
+}
