@@ -1,0 +1,76 @@
+/* Design-Tokens gemäss design/DESIGN.md.
+   Komponenten verwenden NUR diese Variablen, nie direkte Werte. */
+
+:root {
+  /* Farben: Hell (Standard) */
+  --c-bg: #ffffff;
+  --c-surface: #e4e4e4;
+  --c-ink: #18203a;
+  --c-num: #000000;
+  --c-muted: #5a5f6e;
+  --c-border: #7a7f8d;
+  --c-on-ink: #ffffff;
+
+  /* Signalfarben Timer */
+  --c-work: #f0a840;
+  --c-work-text: #000000;
+  --c-work-bar: #b8730a;
+  --c-rest: #8fa6d6;
+  --c-rest-text: #000000;
+  --c-rest-bar: #4f74b8;
+  --c-round: #18203a;
+  --c-round-text: #ffffff;
+  --c-round-bar: #18203a;
+
+  /* Schriften */
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+  /* Schriftgrössen */
+  --fs-timer: clamp(112px, 36vw, 168px);
+  --fs-title: 30px;
+  --fs-name: 26px;
+  --fs-row: 22px;
+  --fs-input: 32px;
+  --fs-button: 19px;
+  --fs-body: 17px;
+  --fs-label: 15px;
+
+  /* Abstände (4-px-Raster) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+
+  /* Formen */
+  --radius: 4px;
+  --line: 1px solid var(--c-surface);
+  --touch-min: 48px;
+  --button-h: 56px;
+  --bar-h: 6px;
+
+  color-scheme: light;
+}
+
+/* Darstellung Navy: wird im Profil gewählt (<html data-theme="navy">) */
+:root[data-theme='navy'] {
+  --c-bg: #18203a;
+  --c-surface: #2a3352;
+  --c-ink: #ffffff;
+  --c-num: #ffffff;
+  --c-muted: #a3a9ba;
+  --c-border: #7680a0;
+  --c-on-ink: #18203a;
+
+  --c-work-bar: #f0a840;
+  --c-rest-bar: #8fa6d6;
+  --c-round: #e4e4e4;
+  --c-round-text: #000000;
+  --c-round-bar: #e4e4e4;
+
+  color-scheme: dark;
+}
