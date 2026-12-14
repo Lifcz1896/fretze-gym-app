@@ -63,7 +63,9 @@ Zahlen immer mit `font-variant-numeric: tabular-nums`, damit der Timer beim Zäh
 
 - Abstands-Skala (4-px-Raster): `--sp-1` 4px, `--sp-2` 8px, `--sp-3` 12px, `--sp-4` 16px, `--sp-5` 20px, `--sp-6` 24px, `--sp-8` 32px, `--sp-12` 48px.
 - Seitenrand: `--sp-5` (20px), plus `env(safe-area-inset-*)` für Notch und Home-Balken.
-- Ecken: `--radius` 4px für alles (Knöpfe, Felder, Etiketten). Keine anderen Rundungen.
+- Ecken (seit Design-Runde D1, "Kreide & Stahl"): `--radius-s` 10px (Etiketten, Kalendertage), `--radius-m` 13px (kleine Knöpfe), `--radius-l` 16px (Buttons, Felder, Hinweise), `--radius-xl` 20px (Gruppen), `--radius-xxl` 22px (grosse Karte), `--radius-rund` für Pillen, Balken und runde Knöpfe.
+- Kreidegrau-Flächen: `--c-kreide`, `--c-kreide-knopf`, `--c-kreide-aktiv`, `--c-kreide-druck` (je Hell und Navy).
+- Bewegung: Druck federt mit `--ease-feder`; Dauer und Skalierung nur aus Tokens. Bei "Bewegung reduzieren" ist alles statisch.
 - Linien: `--line` 1px `--c-surface` als Trenner. Keine Schatten in der App.
 
 ## Icons

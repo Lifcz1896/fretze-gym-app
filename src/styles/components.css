@@ -4,7 +4,7 @@
 .btn {
   min-height: var(--button-h);
   width: 100%;
-  border-radius: var(--radius);
+  border-radius: var(--radius-l);
   border: var(--bw) solid transparent;
   font-family: var(--font-cond);
   font-weight: 600;
@@ -15,10 +15,12 @@
   gap: var(--sp-2);
   padding: 0 var(--sp-4);
   cursor: pointer;
-  transition: transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dauer-feder) var(--ease-feder);
 }
 .btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(var(--druck-gross));
+  transition-duration: var(--dauer-druck);
 }
 .btn--primaer {
   background: var(--c-ink);
@@ -55,7 +57,7 @@
 .field__input {
   min-height: var(--button-h);
   border: var(--bw) solid var(--c-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-l);
   background: var(--c-bg);
   color: var(--c-num);
   font-family: var(--font-cond);
@@ -153,17 +155,19 @@
   width: var(--touch-min);
   height: var(--touch-min);
   border: var(--bw) solid var(--c-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-m);
   background: transparent;
   color: var(--c-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dauer-feder) var(--ease-feder);
 }
 .zahl__knopf:active:not(:disabled) {
-  transform: scale(0.94);
+  transform: scale(var(--druck-klein));
+  transition-duration: var(--dauer-druck);
 }
 .zahl__knopf:disabled {
   border-color: var(--c-surface);
@@ -178,9 +182,9 @@
   gap: var(--sp-2);
   margin: 0;
   padding: var(--sp-3);
-  background: var(--c-surface);
+  background: var(--c-kreide);
   color: var(--c-ink);
-  border-radius: var(--radius);
+  border-radius: var(--radius-l);
   font-size: var(--fs-label);
   line-height: 1.3;
 }
@@ -231,7 +235,7 @@
   font-size: var(--fs-name);
   line-height: 1;
   padding: var(--sp-1) var(--sp-3) var(--sp-2);
-  border-radius: var(--radius);
+  border-radius: var(--radius-s);
   background: var(--ta-flaeche);
   color: var(--ta-schrift);
 }
@@ -249,7 +253,7 @@
 }
 .ta__balken {
   height: var(--bar-h);
-  border-radius: var(--radius);
+  border-radius: var(--radius-rund);
   background: var(--c-surface);
   overflow: hidden;
 }
@@ -380,7 +384,7 @@
 .sort__zeile--zieht {
   z-index: 1;
   border: var(--bw) solid var(--c-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-s);
 }
 .sort__nr {
   font-family: var(--font-cond);
@@ -428,12 +432,18 @@
   padding: 0 var(--sp-4);
   background: transparent;
   border: var(--bw) solid var(--c-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-rund);
   font-family: var(--font-cond);
   font-weight: 600;
   font-size: var(--fs-body);
   color: var(--c-ink);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dauer-feder) var(--ease-feder);
+}
+.filter__knopf:active {
+  transform: scale(var(--druck-klein));
+  transition-duration: var(--dauer-druck);
 }
 .filter__knopf[aria-pressed='true'] {
   background: var(--c-surface);
@@ -594,7 +604,7 @@
   min-height: var(--touch-min);
   background: transparent;
   border: var(--bw-strong) solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-s);
   font-family: var(--font-cond);
   font-weight: 500;
   font-size: var(--fs-body);
