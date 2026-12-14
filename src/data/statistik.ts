@@ -97,3 +97,49 @@ export async function kraftverlauf(uebungId: string): Promise<{ zeit: number; kg
   }
   return [...proSession.values()].sort((a, b) => a.zeit - b.zeit)
 }
+
+export type Woche = { tage: { datum: number; trainiert: boolean; heute: boolean }[]; trainings: number }
+
+/** Die laufende Woche (Mo bis So): an welchen Tagen trainiert wurde. */
+export async function ladeWoche(): Promise<Woche> {
+  const start = wochenStart(Date.now())
+  const ende = new Date(start)
+  ende.setDate(ende.getDate() + 7)
+  const sessions = await db.sessions.where('start').between(start, ende.getTime(), true, false).toArray()
+  const heute = new Date().toDateString()
+  const tage = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start)
+    d.setDate(d.getDate() + i)
+    const key = d.toDateString()
+    return {
+      datum: d.getTime(),
+      trainiert: sessions.some((s) => new Date(s.start).toDateString() === key),
+      heute: key === heute,
+    }
+  })
+  return { tage, trainings: sessions.length }
+}
+
+/** Letztes Training pro gespeichertem Workout (Workout-Id → Startzeit). */
+export async function zuletztProWorkout(): Promise<Map<string, number>> {
+  const map = new Map<string, number>()
+  await db.sessions.each((s) => {
+    if (s.workoutId && s.start > (map.get(s.workoutId) ?? 0)) map.set(s.workoutId, s.start)
+  })
+  return map
+}
+
+/** „heute“, „gestern“, „Do.“ (diese Woche) oder „vor 2 Wochen“. */
+export function zuletztText(ms: number, jetzt = Date.now()): string {
+  const tag = (x: number) => {
+    const d = new Date(x)
+    d.setHours(0, 0, 0, 0)
+    return d.getTime()
+  }
+  const tage = Math.round((tag(jetzt) - tag(ms)) / 86400000)
+  if (tage <= 0) return 'heute'
+  if (tage === 1) return 'gestern'
+  if (tage < 7) return new Date(ms).toLocaleDateString('de-CH', { weekday: 'short' }).replace(/\.?$/, '.')
+  const wochen = Math.floor(tage / 7)
+  return wochen === 1 ? 'vor 1 Woche' : `vor ${wochen} Wochen`
+}

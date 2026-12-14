@@ -1,5 +1,5 @@
 import { GrosserTitel } from '../components/GrosserTitel'
-import { useCallback, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button'
 import { SegmentTabs } from '../components/SegmentTabs'
 import { Zeile } from '../components/Zeile'
@@ -8,6 +8,9 @@ import { speichereSession } from '../data/sessions'
 import type { Art, TimerEinstellung, Workout } from '../data/types'
 import { useLive } from '../data/useLive'
 import { ladeFavoriten } from '../data/workouts'
+import { ladeWoche, zuletztProWorkout, zuletztText } from '../data/statistik'
+import { Wochenleiste } from '../components/Wochenleiste'
+import { NaechstesTraining } from '../components/NaechstesTraining'
 import { gesamtMs, planen } from '../timer/engine'
 import { audioEntsperren } from '../timer/sounds'
 import { ClassicEnde } from './ClassicEnde'
@@ -36,7 +39,31 @@ type Ansicht =
 export function Training() {
   const [art, setArt] = useState<Art>('classic')
   const [ansicht, setAnsicht] = useState<Ansicht>({ typ: 'start' })
-  const favoriten = useLive(() => ladeFavoriten(art), [art]) ?? []
+  const favoriten = useLive(() => Promise.all(ARTEN.map((a) => ladeFavoriten(a.wert))))
+  const zuletzt = useLive(zuletztProWorkout)
+  const woche = useLive(ladeWoche)
+  const pagerRef = useRef<HTMLDivElement>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+
+  // Zurück auf der Startansicht: Seite der gewählten Art zeigen
+  useLayoutEffect(() => {
+    const p = pagerRef.current
+    if (!p) return
+    const i = ARTEN.findIndex((a) => a.wert === art)
+    p.scrollLeft = i * p.clientWidth
+    sectionRef.current?.style.setProperty('--seg-pos', String(i))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ansicht.typ])
+
+  // Wischen: Markierung folgt direkt (ohne Neuzeichnen), die Art wechselt ab halber Strecke
+  const beimWischen = () => {
+    const p = pagerRef.current
+    if (!p || !p.clientWidth) return
+    const pos = Math.max(0, Math.min(ARTEN.length - 1, p.scrollLeft / p.clientWidth))
+    sectionRef.current?.style.setProperty('--seg-pos', pos.toFixed(3))
+    const neu = ARTEN[Math.round(pos)].wert
+    if (neu !== art) setArt(neu)
+  }
 
   const lauf = ansicht.typ === 'lauf' ? ansicht.lauf : null
   const fertig = useCallback(
@@ -124,41 +151,84 @@ export function Training() {
     }
   }
 
+  const zuStart = (i: number) => {
+    const p = pagerRef.current
+    if (!p) return
+    const sanft = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    p.scrollTo({ left: i * p.clientWidth, behavior: sanft ? 'smooth' : 'auto' })
+    setArt(ARTEN[i].wert)
+  }
+
+  const naechstes = [...(favoriten?.[0] ?? [])].sort((a, b) => (zuletzt?.get(a.id) ?? 0) - (zuletzt?.get(b.id) ?? 0))[0]
+  const info = (w: Workout) => {
+    const z = zuletzt?.get(w.id)
+    return `${w.uebungen.length} Übungen${z ? `, zuletzt ${zuletztText(z)}` : ''}`
+  }
+  const oeffne = (w: Workout) => {
+    setArt(w.art)
+    setAnsicht({ typ: 'uebersicht', uebungIds: w.uebungen.map((u) => u.uebungId), favorit: w })
+  }
+  const favoritenListe = (liste: Workout[] | undefined) =>
+    !liste ? null : liste.length === 0 ? (
+      <p className="leer leer--klein">Noch keine Favoriten.</p>
+    ) : (
+      <div className="gruppe-flaeche">
+        {liste.map((w, i) => (
+          <Zeile key={w.id} titel={w.name} info={info(w)} index={i} onTippen={() => oeffne(w)} />
+        ))}
+      </div>
+    )
+
   return (
-    <section className="screen screen--fuellen">
+    <section className="screen screen--fuellen" ref={sectionRef}>
       <GrosserTitel titel="Training" />
-      <SegmentTabs label="Trainingsart" optionen={ARTEN} wert={art} onWechsel={setArt} />
-      {art === 'mobility' && (
-        <>
-          <h2 className="label screen__abstand">Programme</h2>
-          <div className="liste">
-            {PROGRAMME.map((pr) => (
-              <Zeile
-                key={pr.id}
-                titel={pr.name}
-                info={`${pr.uebungIds.length} Übungen, ${Math.round(gesamtMs(planen({ ...pr.timer, uebungen: pr.uebungIds.length, countdown: 0 })) / 60000)} Min.`}
-                onTippen={() => setAnsicht({ typ: 'uebersicht', uebungIds: pr.uebungIds, vorlage: pr })}
-              />
-            ))}
-          </div>
-        </>
-      )}
-      <h2 className="label screen__abstand">Favoriten</h2>
-      {favoriten.length === 0 ? (
-        <p className="leer leer--klein">Noch keine Favoriten.</p>
-      ) : (
-        <div className="liste">
-          {favoriten.map((w) => (
-            <Zeile
-              key={w.id}
-              titel={w.name}
-              info={`${w.uebungen.length} Übungen`}
-              onTippen={() => setAnsicht({ typ: 'uebersicht', uebungIds: w.uebungen.map((u) => u.uebungId), favorit: w })}
-            />
-          ))}
-        </div>
-      )}
-      <Button className="screen__aktion" onClick={() => setAnsicht({ typ: 'auswahl' })}>
+      {woche && <Wochenleiste woche={woche} />}
+      <SegmentTabs label="Trainingsart" optionen={ARTEN} wert={art} onWechsel={(w) => zuStart(ARTEN.findIndex((a) => a.wert === w))} />
+      <div className="pager" ref={pagerRef} onScroll={beimWischen}>
+        {ARTEN.map((a, ai) => {
+          const aktiv = a.wert === art
+          return (
+            <div key={a.wert} className="pager__seite" role="tabpanel" aria-label={a.label} aria-hidden={!aktiv || undefined} inert={!aktiv}>
+              {a.wert === 'classic' && naechstes && (
+                <NaechstesTraining
+                  name={naechstes.name}
+                  info={info(naechstes)}
+                  uebungen={naechstes.uebungen.slice(0, 4).map((u) => uebung(u.uebungId)?.name ?? u.uebungId)}
+                  onTippen={() => oeffne(naechstes)}
+                />
+              )}
+              {a.wert === 'mobility' && (
+                <div>
+                  <h2 className="label gruppe-flaeche__titel">Programme</h2>
+                  <div className="kacheln">
+                    {PROGRAMME.map((pr) => (
+                      <button
+                        key={pr.id}
+                        type="button"
+                        className="kachel"
+                        onClick={() => {
+                          setArt('mobility')
+                          setAnsicht({ typ: 'uebersicht', uebungIds: pr.uebungIds, vorlage: pr })
+                        }}
+                      >
+                        <span className="kachel__titel">{pr.name}</span>
+                        <span className="kachel__info">
+                          {pr.uebungIds.length} Übungen, {Math.round(gesamtMs(planen({ ...pr.timer, uebungen: pr.uebungIds.length, countdown: 0 })) / 60000)} Min.
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div>
+                <h2 className="label gruppe-flaeche__titel">Favoriten</h2>
+                {favoritenListe(favoriten?.[ai])}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <Button className="screen__aktion screen__aktion--schwebend" onClick={() => setAnsicht({ typ: 'auswahl' })}>
         Neues Workout
       </Button>
     </section>

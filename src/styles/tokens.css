@@ -26,6 +26,9 @@
   --dauer-kurz: 0.25s;
   --dauer-pop: 0.5s;
   --pop-start: 0.8; /* Icon ploppt von dieser Grösse auf */
+  --dauer-auftritt: 0.55s; /* Listenzeilen gleiten herein */
+  --auftritt-weg: 12px;
+  --auftritt-staffel: 0.06s; /* Verzögerung pro Zeile */
   --druck-gross: 0.97; /* breite Buttons */
   --druck-klein: 0.94; /* kleine Knöpfe */
 
@@ -107,6 +110,10 @@
   --tab-marke-b: 56px;
   --tab-marke-h: 32px;
   --blur: 18px;
+  --woche-tag-d: 40px; /* Tageskreis in der Wochenleiste */
+  --seg-innen: 4px; /* Abstand der Segment-Markierung zum Rand */
+  --kachel-h: 124px;
+  --tabbar-h: calc(var(--button-h) + var(--sp-1) + var(--sp-2) + var(--bw)); /* ohne Home-Balken */
 
   color-scheme: light;
 }

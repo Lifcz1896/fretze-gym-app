@@ -31,6 +31,12 @@
 .screen__aktion {
   margin-top: auto;
 }
+/* Hauptaktion schwebt über der Tab-Leiste, wenn der Inhalt länger ist */
+.screen__aktion--schwebend {
+  position: sticky;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-3));
+  z-index: 4;
+}
 
 /* Leerer Zustand */
 .leer {

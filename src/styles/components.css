@@ -78,13 +78,32 @@
 
 /* Segment-Tabs */
 .seg {
+  position: relative;
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
-  border-bottom: var(--line);
+  padding: var(--seg-innen);
+  border-radius: var(--radius-m);
+  background: var(--c-kreide-knopf);
+  margin-top: var(--sp-4);
+}
+/* Markierung: folgt beim Wischen --seg-pos (von aussen gesetzt), sonst dem gewählten Tab */
+.seg__marke {
+  position: absolute;
+  top: var(--seg-innen);
+  bottom: var(--seg-innen);
+  left: var(--seg-innen);
+  width: calc((100% - 2 * var(--seg-innen)) / var(--seg-n, 3));
+  border-radius: calc(var(--radius-m) - var(--seg-innen));
+  background: var(--c-bg);
+  border: var(--bw) solid var(--c-surface);
+  box-sizing: border-box;
+  transform: translateX(calc(var(--seg-pos, var(--seg-i, 0)) * 100%));
+  pointer-events: none;
 }
 .seg__tab {
-  min-height: var(--touch-min);
+  position: relative;
+  min-height: calc(var(--touch-min) - 2 * var(--seg-innen));
   background: transparent;
   border: 0;
   font-family: var(--font-cond);
@@ -92,10 +111,215 @@
   font-size: var(--fs-body);
   color: var(--c-muted);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dauer-kurz);
 }
 .seg__tab[aria-selected='true'] {
   color: var(--c-ink);
-  box-shadow: inset 0 calc(-1 * var(--bw-strong)) 0 var(--c-ink);
+}
+
+/* Wischbare Seiten unter dem Segment-Schalter */
+.pager {
+  display: flex;
+  align-items: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin: var(--sp-2) calc(-1 * (var(--sp-5) + env(safe-area-inset-right))) 0
+    calc(-1 * (var(--sp-5) + env(safe-area-inset-left)));
+}
+.pager::-webkit-scrollbar {
+  display: none;
+}
+.pager__seite {
+  flex: none;
+  width: 100%;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: 0 calc(var(--sp-5) + env(safe-area-inset-right)) 0 calc(var(--sp-5) + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+/* Gruppierte Liste auf Kreidegrau */
+.gruppe-flaeche {
+  background: var(--c-kreide);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.gruppe-flaeche__titel {
+  margin: 0 0 var(--sp-2) var(--sp-1);
+}
+.gruppe-flaeche > .zeile {
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-5);
+  transition: background-color var(--dauer-kurz);
+  -webkit-tap-highlight-color: transparent;
+}
+.gruppe-flaeche > .zeile:last-child {
+  border-bottom: 0;
+}
+.gruppe-flaeche > .zeile:active {
+  background: var(--c-kreide-druck);
+}
+.zeile--auftritt {
+  animation: auftritt var(--dauer-auftritt) var(--ease-sanft) both;
+  animation-delay: calc(var(--i, 0) * var(--auftritt-staffel) + 0.1s);
+}
+@keyframes auftritt {
+  from {
+    opacity: 0;
+    transform: translateY(var(--auftritt-weg));
+  }
+}
+
+/* Mobility-Programme als Kacheln */
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+.kachel {
+  min-height: var(--kachel-h);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  text-align: left;
+  background: var(--c-kreide);
+  border: 0;
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dauer-feder) var(--ease-feder);
+}
+.kachel:active {
+  transform: scale(var(--druck-gross));
+  transition-duration: var(--dauer-druck);
+}
+.kachel__titel {
+  font-family: var(--font-serif);
+  font-size: var(--fs-row);
+  line-height: 1.1;
+  color: var(--c-ink);
+}
+.kachel__info {
+  font-size: var(--fs-label);
+  color: var(--c-muted);
+}
+
+/* Wochenleiste */
+.woche__kopf {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-label);
+  color: var(--c-muted);
+}
+.woche__tage {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--sp-1);
+}
+.woche__tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.woche__wt {
+  font-size: var(--fs-label);
+  color: var(--c-muted);
+}
+.woche__zahl {
+  width: var(--woche-tag-d);
+  height: var(--woche-tag-d);
+  border-radius: var(--radius-rund);
+  border: var(--bw-strong) solid transparent;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-muted);
+}
+.woche__zahl--heute {
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+}
+.woche__zahl--trainiert {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: var(--c-on-ink);
+}
+
+/* Karte „Nächstes Training“ */
+.karte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--sp-5);
+  text-align: left;
+  background: var(--c-kreide);
+  border: 0;
+  border-radius: var(--radius-xxl);
+  color: var(--c-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dauer-feder) var(--ease-feder);
+  animation: auftritt var(--dauer-auftritt) var(--ease-sanft) both;
+}
+.karte:active {
+  transform: scale(var(--druck-gross));
+  transition-duration: var(--dauer-druck);
+}
+.karte__ober {
+  font-size: var(--fs-label);
+  color: var(--c-muted);
+}
+.karte__titel {
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  line-height: 1.1;
+  margin-top: var(--sp-1);
+}
+.karte__info {
+  font-size: var(--fs-body);
+}
+.karte__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding-right: calc(var(--touch-min) + var(--sp-3));
+}
+.karte__chip {
+  background: var(--c-bg);
+  border-radius: var(--radius-rund);
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-label);
+}
+.karte__pfeil {
+  position: absolute;
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: var(--radius-rund);
+  border: var(--bw-strong) solid var(--c-ink);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Tab-Leiste unten */
