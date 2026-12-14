@@ -36,8 +36,8 @@ export const MOBILITY_ANIM: Record<string, Animation> = {
     matte: true,
     dauer: 4,
     posen: [
-      bodensitz(54, { fuesse: [[76, 88], [32, 88]], zehen: [90, 270], knie: ['oben', 'oben'], haende: beide([46, 91]) }),
-      bodensitz(54, { rumpf: gerade(150), fuesse: [[76, 88], [32, 88]], zehen: [90, 270], knie: ['oben', 'oben'], haende: beide([74, 91]) }),
+      bodensitz(54, { fuesse: [[76, 88], [14, 89]], zehen: [90, 270], knie: ['oben', 'oben'], haende: beide([46, 91]) }),
+      bodensitz(54, { rumpf: gerade(150), fuesse: [[76, 88], [14, 89]], zehen: [90, 270], knie: ['oben', 'oben'], haende: beide([74, 91]) }),
     ],
   },
   'mob-taubenhaltung': halten(

@@ -12,7 +12,7 @@ export type Pose = {
   fuesse: [P, P] // Knöchel nah, fern
   zehen?: [number, number] // Fusswinkel, 90 = flach nach vorne
   haende: [P, P] // nah, fern
-  knie?: [Beugung, Beugung]
+  knie?: [Beugung, Beugung] // nicht mehr verwendet: Knie beugt sich immer anatomisch
   ellbogen?: [Beugung, Beugung]
   hoch?: number // Schultern hochziehen (Shrugs), in Einheiten
 }
@@ -46,17 +46,35 @@ export const L = { oberschenkel: 22, unterschenkel: 22, fuss: 7, rumpfU: 14, rum
 const rad = (g: number) => (g * Math.PI) / 180
 const schritt = (p: P, winkel: number, laenge: number): P => [p[0] + Math.sin(rad(winkel)) * laenge, p[1] + Math.cos(rad(winkel)) * laenge]
 
-/** Mittleres Gelenk zwischen a und Ziel z, Bogen in Richtung `beugung`. */
-function gelenk(a: P, z: P, l1: number, l2: number, beugung: Beugung): P {
+/** Beide möglichen Lagen des mittleren Gelenks zwischen a und Ziel z. */
+function gelenke(a: P, z: P, l1: number, l2: number): [P, P] {
   const dx = z[0] - a[0]
   const dy = z[1] - a[1]
   const d = Math.min(Math.hypot(dx, dy), l1 + l2 - 0.01)
   const basis = Math.atan2(dy, dx)
   const w = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
-  const k1: P = [a[0] + Math.cos(basis + w) * l1, a[1] + Math.sin(basis + w) * l1]
-  const k2: P = [a[0] + Math.cos(basis - w) * l1, a[1] + Math.sin(basis - w) * l1]
+  return [
+    [a[0] + Math.cos(basis + w) * l1, a[1] + Math.sin(basis + w) * l1],
+    [a[0] + Math.cos(basis - w) * l1, a[1] + Math.sin(basis - w) * l1],
+  ]
+}
+
+/** Mittleres Gelenk zwischen a und Ziel z, Bogen in Richtung `beugung`. */
+function gelenk(a: P, z: P, l1: number, l2: number, beugung: Beugung): P {
+  const [k1, k2] = gelenke(a, z, l1, l2)
   const besser = { vorne: (p: P) => p[0], hinten: (p: P) => -p[0], oben: (p: P) => -p[1], unten: (p: P) => p[1] }[beugung]
   return besser(k1) >= besser(k2) ? k1 : k2
+}
+
+/** Knie: immer auf der Vorderseite des Beins (anatomisch), egal wie das Bein liegt.
+ *  Vorderseite = Beinrichtung um 90 Grad gedreht (stehend: nach vorne). */
+function knieGelenk(h: P, k: P): P {
+  const d: P = [k[0] - h[0], k[1] - h[1]]
+  const l = Math.hypot(d[0], d[1]) || 1
+  const vorne: P = [d[1] / l, -d[0] / l]
+  const [a, b] = gelenke(h, k, L.oberschenkel, L.unterschenkel)
+  const wert = (q: P) => (q[0] - h[0]) * vorne[0] + (q[1] - h[1]) * vorne[1]
+  return wert(a) >= wert(b) ? a : b
 }
 
 /** Ziel auf erreichbare Distanz kürzen (Glied gestreckt). */
@@ -79,7 +97,7 @@ export function skelett(p: Pose): Skelett {
   const kopf = schritt(schulter, p.kopf ?? p.rumpf[1], L.hals)
   const bein = (i: 0 | 1): P[] => {
     const knoechel = erreichbar(p.huefte, p.fuesse[i], L.oberschenkel + L.unterschenkel - 0.01)
-    const knie = gelenk(p.huefte, knoechel, L.oberschenkel, L.unterschenkel, p.knie?.[i] ?? 'vorne')
+    const knie = knieGelenk(p.huefte, knoechel)
     return [p.huefte, knie, knoechel, schritt(knoechel, p.zehen?.[i] ?? 90, L.fuss)]
   }
   const arm = (i: 0 | 1): P[] => {
