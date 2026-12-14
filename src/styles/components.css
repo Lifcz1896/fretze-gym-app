@@ -721,3 +721,52 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Figur (Kurzanimation einer Übung) */
+.figur {
+  display: block;
+  width: 100%;
+  max-height: calc(var(--chart-h) * 1.4);
+  background: var(--c-bg);
+}
+.figur--klein {
+  width: var(--touch-min);
+  height: var(--touch-min);
+}
+.figur__glied {
+  fill: none;
+  stroke: var(--c-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.figur__glied--fern {
+  stroke: var(--c-border);
+}
+.figur__rumpf {
+  stroke-width: 7;
+}
+.figur__kopf {
+  fill: var(--c-ink);
+}
+.figur__boden {
+  stroke: var(--c-surface);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.figur__geraet {
+  stroke: var(--c-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.figur__bank {
+  fill: var(--c-surface);
+}
+.figur__gewicht {
+  fill: var(--c-work-bar);
+}
+.figur__griff {
+  fill: none;
+  stroke: var(--c-work-bar);
+  stroke-width: 2;
+}

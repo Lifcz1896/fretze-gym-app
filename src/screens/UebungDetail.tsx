@@ -1,5 +1,6 @@
 import { Button } from '../components/Button'
 import { uebung } from '../data/catalog'
+import { Figur } from '../components/figur/Figur'
 
 type Props = { id: string; onZurueck: () => void }
 
@@ -16,6 +17,7 @@ export function UebungDetail({ id, onZurueck }: Props) {
           <>
             <p className="label">{u.geraet ? `${u.gruppe} · ${u.geraet}` : u.gruppe}</p>
             <h1 className="title">{u.name}</h1>
+            <Figur id={u.id} />
             <h2 className="label screen__abstand">So geht's</h2>
             <ol className="schritte">
               {(u.schritte ?? []).map((s) => (
