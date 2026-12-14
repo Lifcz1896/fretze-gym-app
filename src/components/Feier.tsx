@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { anzahlTrainings } from '../data/saetze'
 import { Button } from './Button'
+import person from '../assets/medaille-person.webp'
 
 export type FeierZahl = { label: string; wert: number; einheit?: string }
 
 type Props = { name: string; zahlen: FeierZahl[]; rekord?: string | null; onFertig: () => void }
 
-const SCHILD = 'M100 2L194 34C194 128 158 194 100 234C42 194 6 128 6 34Z'
 const SCHICHTEN = Array.from({ length: 13 }, (_, i) => ({ z: -7 + i * (14 / 12), kante: i % 3 === 0 }))
 const FUNKEN = [
   { x: 18, y: 20, d: 18, t: 2.2 },
@@ -129,14 +129,14 @@ export function Feier({ name, zahlen, rekord, onFertig }: Props) {
             <path d="M10 0l2 8 8 2-8 2-2 8-2-8-8-2 8-2z" />
           </svg>
         ))}
-        <div className="medaille" role="img" aria-label="Goldene Medaille: Du bisch en geile Siech! FRETZE GYM">
+        <div className="medaille" role="img" aria-label="Runde goldene Medaille mit Foto">
           <div key={lauf} className="medaille__rein">
             <div className="medaille__schwingen">
               {SCHICHTEN.map((s, i) => (
                 <div key={i} className={`medaille__schicht${s.kante ? ' medaille__schicht--kante' : ''}`} style={{ transform: `translateZ(${s.z.toFixed(2)}px)` }} />
               ))}
               <div className="medaille__seite medaille__seite--vorne">
-                <svg viewBox="0 0 200 236">
+                <svg viewBox="0 0 220 220">
                   <defs>
                     <linearGradient id="gold1" x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0" className="gold-a" />
@@ -149,28 +149,24 @@ export function Feier({ name, zahlen, rekord, onFertig }: Props) {
                       <stop offset="1" className="gold-f" />
                     </linearGradient>
                   </defs>
-                  <path d={SCHILD} fill="url(#gold1)" />
-                  <path className="medaille__innen" d="M100 18L180 45C179 126 148 182 100 216C52 182 21 126 20 45Z" fill="url(#gold2)" />
-                  <path className="medaille__rille" d="M100 26L172 50C171 124 143 176 100 207C57 176 29 124 28 50Z" />
-                  <text className="medaille__spruch" x="100" textAnchor="middle">
-                    <tspan x="100" y="88">Du bisch</tspan>
-                    <tspan x="100" y="120">en geile</tspan>
-                    <tspan x="100" y="152">Siech!</tspan>
-                  </text>
-                  <text className="medaille__schrift" x="100" y="184" textAnchor="middle">
-                    FRETZE GYM
-                  </text>
+                  <clipPath id="medaille-bild">
+                    <circle cx="110" cy="110" r="88" />
+                  </clipPath>
+                  <circle cx="110" cy="110" r="110" fill="url(#gold1)" />
+                  <circle className="medaille__innen" cx="110" cy="110" r="96" fill="url(#gold2)" />
+                  <image href={person} x="16" y="24" width="188" height="188" clipPath="url(#medaille-bild)" preserveAspectRatio="xMidYMid slice" />
+                  <circle className="medaille__rille" cx="110" cy="110" r="89" />
                 </svg>
                 <div className="medaille__schein" />
               </div>
               <div className="medaille__seite medaille__seite--hinten">
-                <svg viewBox="0 0 200 236">
-                  <path className="medaille__rueckseite" d={SCHILD} />
-                  <path className="medaille__rueckrand" d="M100 18L180 45C179 126 148 182 100 216C52 182 21 126 20 45Z" />
-                  <text className="medaille__rueck-titel" x="100" y="104" textAnchor="middle">
+                <svg viewBox="0 0 220 220">
+                  <circle className="medaille__rueckseite" cx="110" cy="110" r="110" />
+                  <circle className="medaille__rueckrand" cx="110" cy="110" r="96" />
+                  <text className="medaille__rueck-titel" x="110" y="108" textAnchor="middle">
                     {nummer ? `Training ${nummer}` : 'Training'}
                   </text>
-                  <text className="medaille__rueck-datum" x="100" y="134" textAnchor="middle">
+                  <text className="medaille__rueck-datum" x="110" y="138" textAnchor="middle">
                     {datum.toLocaleDateString('de-CH')}
                   </text>
                 </svg>

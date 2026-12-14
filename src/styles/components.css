@@ -1572,7 +1572,52 @@
 .medaille__schein {
   position: absolute;
   inset: 0;
-  clip-path: path('M100 2L194 34C194 128 158 194 100 234C42 194 6 128 6 34Z');
+  clip-path: circle(50%);
+}
+.medaille__schicht {
+  background: var(--gold-c);
+}
+.medaille__schicht--kante {
+  background: var(--gold-kante);
+}
+.medaille__seite {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.medaille__seite svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.medaille__seite--vorne {
+  transform: translateZ(8px);
+}
+.medaille__seite--hinten {
+  transform: translateZ(-8px) rotateY(180deg);
+}
+.gold-a { stop-color: var(--gold-a); }
+.gold-b { stop-color: var(--gold-b); }
+.gold-c { stop-color: var(--gold-c); }
+.gold-d { stop-color: var(--gold-d); }
+.gold-e { stop-color: var(--gold-e); }
+.gold-f { stop-color: var(--gold-f); }
+.medaille__innen {
+  stroke: var(--gold-licht);
+  stroke-opacity: 0.8;
+  stroke-width: 2.5;
+}
+.medaille__rille {
+  fill: none;
+  stroke: var(--gold-rille);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+.medaille__schein {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(50%);
 }
 .medaille__schicht {
   background: var(--gold-c);
@@ -1618,13 +1663,6 @@
   font-family: var(--font-serif);
   font-size: 30px;
   fill: var(--feier-bg);
-}
-.medaille__schrift {
-  font-family: var(--font-cond);
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 3px;
-  fill: var(--gold-schrift);
 }
 .medaille__schein {
   background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.75) 50%, transparent 62%) 0 0 / 300% 100%;

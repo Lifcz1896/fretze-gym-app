@@ -31,7 +31,7 @@ export default defineConfig({
       workbox: {
         // Alles vorab cachen, damit die App im Gym ohne Netz läuft.
         // .woff wird ausgelassen: iOS nutzt die .woff2-Dateien.
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,webp,svg,webmanifest}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },
