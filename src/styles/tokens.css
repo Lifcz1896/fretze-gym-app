@@ -142,8 +142,8 @@
   --bar-h: 6px;
   --kopf-h: 52px; /* Kopfleiste ohne Notch */
   --zurueck-d: var(--touch-min);
-  --tab-marke-b: 56px;
-  --tab-marke-h: 32px;
+  --tab-marke-d: 52px; /* heller Kreis hinter dem aktiven Tab */
+  --pause-ring-d: 36px;
   --blur: 18px;
   --woche-tag-d: 40px; /* Tageskreis in der Wochenleiste */
   --seg-innen: 4px; /* Abstand der Segment-Markierung zum Rand */

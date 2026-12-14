@@ -79,8 +79,10 @@ export function ClassicLauf({ start, onFertig, onAbbruch }: Props) {
     if (!(letzteUebung && satzNr >= geplant[index])) setPauseBis(Date.now() + SATZPAUSE * 1000)
   }
 
-  function aendernStarten(i: number) {
-    if (bearbeite === i) return aendernAbbrechen()
+  async function aendernStarten(i: number) {
+    // Offene Änderung zuerst speichern, auch wenn ein anderer Satz angetippt wird
+    if (bearbeite !== null) await aenderungSpeichern()
+    if (bearbeite === i) return
     setBearbeite(i)
     setGewicht(fertigHier[i].gewichtKg)
     setWdh(fertigHier[i].wiederholungen)
@@ -167,7 +169,7 @@ export function ClassicLauf({ start, onFertig, onAbbruch }: Props) {
         bearbeite={bearbeite}
         speichert={speichert}
         onSpeichern={() => void satzSpeichern()}
-        onAendern={aendernStarten}
+        onAendern={(i) => void aendernStarten(i)}
         onPlus={plusSatz}
         felder={felder}
       />

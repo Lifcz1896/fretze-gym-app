@@ -22,13 +22,13 @@ export function TabBar<T extends string>({ items, aktiv, onWechsel }: Props<T>) 
             key={wert}
             type="button"
             className="tabbar__item"
+            aria-label={label}
             aria-current={an ? 'page' : undefined}
             onClick={() => onWechsel(wert)}
           >
             <span key={an ? 'an' : 'aus'} className={an ? 'tabbar__icon tabbar__icon--pop' : 'tabbar__icon'}>
-              <IconKomponente size={24} weight={an ? 'bold' : 'regular'} aria-hidden />
+              <IconKomponente size={28} weight={an ? 'bold' : 'regular'} aria-hidden />
             </span>
-            <span>{label}</span>
           </button>
         )
       })}

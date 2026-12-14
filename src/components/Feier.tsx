@@ -129,7 +129,7 @@ export function Feier({ name, zahlen, rekord, onFertig }: Props) {
             <path d="M10 0l2 8 8 2-8 2-2 8-2-8-8-2 8-2z" />
           </svg>
         ))}
-        <div className="medaille" role="img" aria-label="Goldene Medaille in Schildform mit Hantel">
+        <div className="medaille" role="img" aria-label="Goldene Medaille: Du bisch en geile Siech! FRETZE GYM">
           <div key={lauf} className="medaille__rein">
             <div className="medaille__schwingen">
               {SCHICHTEN.map((s, i) => (
@@ -152,16 +152,13 @@ export function Feier({ name, zahlen, rekord, onFertig }: Props) {
                   <path d={SCHILD} fill="url(#gold1)" />
                   <path className="medaille__innen" d="M100 18L180 45C179 126 148 182 100 216C52 182 21 126 20 45Z" fill="url(#gold2)" />
                   <path className="medaille__rille" d="M100 26L172 50C171 124 143 176 100 207C57 176 29 124 28 50Z" />
-                  <g className="medaille__hantel" transform="translate(0 -6)">
-                    <rect x="56" y="108" width="88" height="11" rx="3" />
-                    <rect x="48" y="95" width="11" height="37" rx="3.5" />
-                    <rect x="141" y="95" width="11" height="37" rx="3.5" />
-                    <rect x="60" y="82" width="15" height="63" rx="4.5" />
-                    <rect x="125" y="82" width="15" height="63" rx="4.5" />
-                    <path className="medaille__licht" d="M63 86v55M128 86v55M58 113h84" />
-                  </g>
-                  <text className="medaille__schrift" x="100" y="174" textAnchor="middle">
-                    FRETZE
+                  <text className="medaille__spruch" x="100" textAnchor="middle">
+                    <tspan x="100" y="88">Du bisch</tspan>
+                    <tspan x="100" y="120">en geile</tspan>
+                    <tspan x="100" y="152">Siech!</tspan>
+                  </text>
+                  <text className="medaille__schrift" x="100" y="184" textAnchor="middle">
+                    FRETZE GYM
                   </text>
                 </svg>
                 <div className="medaille__schein" />

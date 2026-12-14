@@ -339,10 +339,10 @@
 /* Gleitende Markierung hinter dem aktiven Icon */
 .tabbar__marke {
   position: absolute;
-  top: var(--sp-2);
+  top: calc(var(--sp-1) + (var(--button-h) - var(--tab-marke-d)) / 2);
   left: env(safe-area-inset-left);
   width: calc((100% - env(safe-area-inset-left) - env(safe-area-inset-right)) / var(--tab-n, 3));
-  height: var(--tab-marke-h);
+  height: var(--tab-marke-d);
   display: flex;
   justify-content: center;
   transform: translateX(calc(var(--tab-i, 0) * 100%));
@@ -351,7 +351,7 @@
 }
 .tabbar__marke::before {
   content: '';
-  width: var(--tab-marke-b);
+  width: var(--tab-marke-d);
   height: 100%;
   border-radius: var(--radius-rund);
   background: var(--c-kreide-druck);
@@ -364,12 +364,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: var(--sp-1);
-  padding: var(--sp-2) 0 0;
-  font-family: var(--font-cond);
-  font-weight: 500;
-  font-size: var(--fs-label);
+  justify-content: center;
+  padding: 0;
   color: var(--c-muted);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -380,7 +376,6 @@
 }
 .tabbar__icon {
   display: flex;
-  height: var(--tab-marke-h);
   align-items: center;
 }
 .tabbar__icon--pop {
@@ -1364,7 +1359,7 @@
   align-items: center;
   gap: var(--sp-3);
   min-height: var(--pille-h);
-  padding: 0 var(--sp-1) 0 var(--sp-5);
+  padding: 0 var(--sp-1) 0 var(--sp-2);
   border-radius: var(--radius-rund);
   background: var(--c-kreide);
   animation: pille-rein var(--dauer-feder) var(--ease-feder) both;
@@ -1375,15 +1370,23 @@
     opacity: 0;
   }
 }
-.pause-pille__balken {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--fortschritt-h);
-  background: var(--c-rest-bar);
-  transform-origin: left;
-  transition: transform 0.25s linear;
+.pause-pille__ring {
+  flex: none;
+  width: var(--pause-ring-d);
+  height: var(--pause-ring-d);
+  transform: rotate(-90deg);
+}
+.pause-pille__ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+.pause-pille__spur {
+  stroke: var(--c-surface);
+}
+.pause-pille__rest {
+  stroke: var(--c-rest-bar);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
 }
 .pause-pille__label {
   font-size: var(--fs-body);
@@ -1574,21 +1577,16 @@
   stroke-opacity: 0.45;
   stroke-width: 1.5;
 }
-.medaille__hantel {
+.medaille__spruch {
+  font-family: var(--font-serif);
+  font-size: 30px;
   fill: var(--feier-bg);
-}
-.medaille__licht {
-  fill: none;
-  stroke: var(--feier-strahl);
-  stroke-opacity: 0.7;
-  stroke-width: 2;
-  stroke-linecap: round;
 }
 .medaille__schrift {
   font-family: var(--font-cond);
   font-weight: 600;
-  font-size: 15px;
-  letter-spacing: 4px;
+  font-size: 13px;
+  letter-spacing: 3px;
   fill: var(--gold-schrift);
 }
 .medaille__schein {
