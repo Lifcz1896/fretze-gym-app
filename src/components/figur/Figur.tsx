@@ -20,6 +20,22 @@ function haar(s: Skelett): P[] {
   return [...bogen, auf(230, 3), [c[0] - f[0] * 0.5 + u[0] * 2, c[1] - f[1] * 0.5 + u[1] * 2], auf(40, 4)]
 }
 
+const BUND = 6.25 // halbe Rumpfbreite
+
+/** Hosenbund: gerade Taille, Hüfte unten rund (Kreis), gleich breit wie der Rumpf. */
+function bund(s: Skelett): P[] {
+  const [h, m] = s.rumpf
+  const taille = entlang(h, m, 0.5)
+  const d = Math.hypot(m[0] - h[0], m[1] - h[1]) || 1
+  const n: P = [(-(m[1] - h[1]) / d) * BUND, ((m[0] - h[0]) / d) * BUND]
+  return [
+    [h[0] + n[0], h[1] + n[1]],
+    [taille[0] + n[0], taille[1] + n[1]],
+    [taille[0] - n[0], taille[1] - n[1]],
+    [h[0] - n[0], h[1] - n[1]],
+  ]
+}
+
 function useWenigBewegung() {
   const [wenig, setWenig] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
@@ -78,8 +94,14 @@ export function Figur({ id, klein = false }: { id: string; klein?: boolean }) {
       {a.geraete?.bank && <rect className="figur__bank" x={a.geraete.bank[0]} y={a.geraete.bank[1]} width={a.geraete.bank[2]} height={a.geraete.bank[3]} />}
       {bein(1)}
       {arm(1)}
-      {linie((s) => [s.rumpf[0], entlang(s.rumpf[0], s.rumpf[1], 0.5)], 'figur__hose figur__becken')}
-      {linie((s) => [entlang(s.rumpf[0], s.rumpf[1], 0.4), s.rumpf[1], entlang(s.rumpf[1], s.rumpf[2], 0.75)], 'figur__shirt figur__rumpf')}
+      {linie((s) => [s.rumpf[0], s.rumpf[1], entlang(s.rumpf[1], s.rumpf[2], 0.75)], 'figur__shirt figur__rumpf')}
+      <polygon className="figur__bund" points={punkte(bund(frames[0]))}>
+        {anim('points', frames.map((f) => punkte(bund(f))))}
+      </polygon>
+      <circle className="figur__bund" r={BUND} cx={frames[0].rumpf[0][0]} cy={frames[0].rumpf[0][1]}>
+        {anim('cx', frames.map((f) => f.rumpf[0][0].toFixed(1)))}
+        {anim('cy', frames.map((f) => f.rumpf[0][1].toFixed(1)))}
+      </circle>
       <circle className="figur__haut" r={6} cx={frames[0].kopf[0]} cy={frames[0].kopf[1]}>
         {anim('cx', frames.map((f) => f.kopf[0].toFixed(1)))}
         {anim('cy', frames.map((f) => f.kopf[1].toFixed(1)))}
