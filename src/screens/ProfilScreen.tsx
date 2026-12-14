@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { Hinweis } from '../components/Hinweis'
+import { backupFaellig, BACKUP_TAGE, exportieren, importieren, letztesBackup } from '../data/backup'
 import { Kennzahl } from '../components/Kennzahl'
 import { BalkenDiagramm } from '../components/diagramm/BalkenDiagramm'
 import { FlaechenDiagramm } from '../components/diagramm/FlaechenDiagramm'
@@ -81,7 +83,7 @@ export function ProfilScreen({ profil }: { profil: Profil }) {
 
       <h2 className="label screen__abstand">Darstellung</h2>
       <SegmentTabs label="Darstellung" optionen={DARSTELLUNGEN} wert={profil.darstellung} onWechsel={(d) => void setzeDarstellung(d)} />
-      <p className="leer leer--klein">Backup folgt.</p>
+      <Backup profilErstellt={profil.erstelltAm} />
     </section>
   )
 }
@@ -244,6 +246,59 @@ function Gewicht() {
           xText={kurzDatum}
           punkte={eintraege.map((e) => ({ x: tagMs(e.datum), y: e.kg, text: `${e.kg} kg` }))}
         />
+      )}
+    </>
+  )
+}
+
+/** Backup: alles als JSON exportieren, fehlende Einträge aus einer Datei ergänzen. */
+function Backup({ profilErstellt }: { profilErstellt: number }) {
+  const [zuletzt, setZuletzt] = useState(letztesBackup)
+  const [meldung, setMeldung] = useState<string | null>(null)
+  const datei = useRef<HTMLInputElement>(null)
+  const faellig = backupFaellig(profilErstellt) && !(zuletzt && Date.now() - zuletzt < BACKUP_TAGE * 86400000)
+
+  async function export_() {
+    setMeldung(null)
+    if (await exportieren()) setZuletzt(letztesBackup())
+  }
+
+  async function import_(f: File | undefined) {
+    if (!f) return
+    try {
+      const e = await importieren(f)
+      const teile = [
+        `${e.trainings} ${e.trainings === 1 ? 'Training' : 'Trainings'}`,
+        `${e.saetze} ${e.saetze === 1 ? 'Satz' : 'Sätze'}`,
+        `${e.favoriten} ${e.favoriten === 1 ? 'Favorit' : 'Favoriten'}`,
+        `${e.gewicht} Gewichts-${e.gewicht === 1 ? 'Eintrag' : 'Einträge'}`,
+      ]
+      setMeldung(`Ergänzt: ${teile.join(', ')}.`)
+    } catch (err) {
+      setMeldung(err instanceof Error ? err.message : 'Import fehlgeschlagen.')
+    } finally {
+      if (datei.current) datei.current.value = ''
+    }
+  }
+
+  return (
+    <>
+      <h2 className="label screen__abstand">Backup</h2>
+      <p className="letztes__info">
+        {zuletzt ? `Letztes Backup: ${new Date(zuletzt).toLocaleDateString('de-CH')}` : 'Noch kein Backup auf diesem Gerät.'}
+      </p>
+      {faellig && <Hinweis>Dein letztes Backup ist älter als {BACKUP_TAGE} Tage. Exportiere deine Daten.</Hinweis>}
+      <Button variante="sekundaer" onClick={() => void export_()}>
+        Exportieren
+      </Button>
+      <Button variante="sekundaer" onClick={() => datei.current?.click()}>
+        Importieren
+      </Button>
+      <input ref={datei} type="file" accept="application/json,.json" hidden onChange={(e) => void import_(e.target.files?.[0])} />
+      {meldung && (
+        <p className="letztes__info" role="status">
+          {meldung}
+        </p>
       )}
     </>
   )
