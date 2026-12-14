@@ -6,7 +6,7 @@ import { TextField } from '../components/TextField'
 import { Zahlenwaehler } from '../components/Zahlenwaehler'
 import { uebung } from '../data/catalog'
 import { neueId } from '../data/db'
-import type { Art, TimerEinstellung, Workout } from '../data/types'
+import { STANDARD_SETS, type Art, type TimerEinstellung, type Workout } from '../data/types'
 import { loescheWorkout, speichereWorkout } from '../data/workouts'
 import { UebungDetail } from './UebungDetail'
 import { gesamtMs, planen } from '../timer/engine'
@@ -17,18 +17,25 @@ export const STANDARD_TIMER: Record<Exclude<Art, 'classic'>, TimerEinstellung> =
   mobility: { belastung: 45, pause: 15, runden: 2, rundenpause: 30 },
 }
 
+export type Start = { uebungIds: string[]; timer?: TimerEinstellung; sets: number[]; workoutId?: string }
+
 type Props = {
-  art: Exclude<Art, 'classic'>
+  art: Art
   uebungIds: string[]
   favorit?: Workout
   onZurueck: () => void
-  onStart: (daten: { uebungIds: string[]; timer: TimerEinstellung; workoutId?: string }) => void
+  onStart: (daten: Start) => void
 }
 
-/** Schritt 2: Reihenfolge per Ziehen, Timer einstellen, Favorit, Starten. */
+/** Schritt 2: Reihenfolge per Ziehen, Timer (Interval/Mobility) oder Sets (Classic), Favorit, Starten. */
 export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart }: Props) {
   const [ids, setIds] = useState(uebungIds)
-  const [timer, setTimer] = useState<TimerEinstellung>(favorit?.timer ?? STANDARD_TIMER[art])
+  const classic = art === 'classic'
+  const [timer, setTimer] = useState<TimerEinstellung>(favorit?.timer ?? STANDARD_TIMER[classic ? 'interval' : art])
+  // Sets pro Übung (nur Classic), gemerkt nach Übungs-Id, damit Ziehen sie mitnimmt
+  const [sets, setSets] = useState<Record<string, number>>(() =>
+    Object.fromEntries(uebungIds.map((id) => [id, favorit?.uebungen.find((u) => u.uebungId === id)?.sets || STANDARD_SETS])),
+  )
   const [name, setName] = useState('')
   const [gespeichert, setGespeichert] = useState<Workout | undefined>(favorit)
   const [frageLoeschen, setFrageLoeschen] = useState(false)
@@ -40,8 +47,8 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart 
 
   const alsWorkout = (basis: Workout): Workout => ({
     ...basis,
-    uebungen: ids.map((uebungId) => ({ uebungId, sets: 0 })),
-    timer,
+    uebungen: ids.map((uebungId) => ({ uebungId, sets: classic ? sets[uebungId] : 0 })),
+    timer: classic ? undefined : timer,
   })
 
   async function favoritSpeichern() {
@@ -53,7 +60,7 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart 
   async function starten() {
     // Ein geöffneter Favorit übernimmt geänderte Reihenfolge und Zeiten
     if (gespeichert) await speichereWorkout(alsWorkout(gespeichert))
-    onStart({ uebungIds: ids, timer, workoutId: gespeichert?.id })
+    onStart({ uebungIds: ids, timer: classic ? undefined : timer, sets: ids.map((id) => sets[id]), workoutId: gespeichert?.id })
   }
 
   async function loeschen() {
@@ -73,14 +80,35 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart 
         <h2 className="label">Reihenfolge</h2>
         <SortierListe eintraege={eintraege} onNeueReihenfolge={setIds} onInfo={setDetail} />
 
-        <h2 className="label screen__abstand">Timer</h2>
-        <div className="liste">
-          <Zahlenwaehler label="Belastung" wert={timer.belastung} min={5} max={600} schritt={5} format={mmss} onWechsel={set('belastung')} />
-          <Zahlenwaehler label="Pause" wert={timer.pause} min={0} max={300} schritt={5} format={mmss} onWechsel={set('pause')} />
-          <Zahlenwaehler label="Runden" wert={timer.runden} min={1} max={20} schritt={1} onWechsel={set('runden')} />
-          <Zahlenwaehler label="Rundenpause" wert={timer.rundenpause} min={0} max={600} schritt={5} format={mmss} onWechsel={set('rundenpause')} />
-        </div>
-        <p className="label">Dauer {mmss(dauer)}</p>
+        {classic ? (
+          <>
+            <h2 className="label screen__abstand">Sets</h2>
+            <div className="liste">
+              {eintraege.map((e) => (
+                <Zahlenwaehler
+                  key={e.id}
+                  label={e.name}
+                  wert={sets[e.id]}
+                  min={1}
+                  max={10}
+                  schritt={1}
+                  onWechsel={(w) => setSets((s) => ({ ...s, [e.id]: w }))}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="label screen__abstand">Timer</h2>
+            <div className="liste">
+              <Zahlenwaehler label="Belastung" wert={timer.belastung} min={5} max={600} schritt={5} format={mmss} onWechsel={set('belastung')} />
+              <Zahlenwaehler label="Pause" wert={timer.pause} min={0} max={300} schritt={5} format={mmss} onWechsel={set('pause')} />
+              <Zahlenwaehler label="Runden" wert={timer.runden} min={1} max={20} schritt={1} onWechsel={set('runden')} />
+              <Zahlenwaehler label="Rundenpause" wert={timer.rundenpause} min={0} max={600} schritt={5} format={mmss} onWechsel={set('rundenpause')} />
+            </div>
+            <p className="label">Dauer {mmss(dauer)}</p>
+          </>
+        )}
 
         {gespeichert ? (
           <Button variante="text" className="links" onClick={loeschen}>
@@ -94,7 +122,7 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart 
             </Button>
           </div>
         )}
-        <Hinweis>Bildschirm nicht sperren, sonst keine Töne.</Hinweis>
+        {!classic && <Hinweis>Bildschirm nicht sperren, sonst keine Töne.</Hinweis>}
       </section>
       <div className="fuss">
         <Button onClick={() => void starten()}>Starten</Button>

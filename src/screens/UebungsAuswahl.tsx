@@ -9,16 +9,17 @@ import { UebungDetail } from './UebungDetail'
 
 type Props = {
   art: Art
+  start?: string[] // bereits gewählte Übungen (z. B. nach Zurück aus der Übersicht)
   onZurueck: () => void
   onWeiter: (uebungIds: string[]) => void
 }
 
 /** Schritt 1: Übungen wählen. Die Reihenfolge des Antippens ist die Reihenfolge im Workout. */
-export function UebungsAuswahl({ art, onZurueck, onWeiter }: Props) {
+export function UebungsAuswahl({ art, start = [], onZurueck, onWeiter }: Props) {
   const liste = useMemo(() => katalog(art), [art])
   const [filter, setFilter] = useState('Alle')
   const gruppen = useMemo(() => nachGruppe(filter === 'Alle' ? liste : liste.filter((u) => u.gruppe === filter)), [liste, filter])
-  const [gewaehlt, setGewaehlt] = useState<string[]>([])
+  const [gewaehlt, setGewaehlt] = useState<string[]>(start)
   const [detail, setDetail] = useState<string | null>(null)
   const platzhalter = liste.some((u) => u.platzhalter)
 

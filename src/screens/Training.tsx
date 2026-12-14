@@ -11,7 +11,7 @@ import { audioEntsperren } from '../timer/sounds'
 import { TimerEnde } from './TimerEnde'
 import { TimerLauf } from './TimerLauf'
 import { UebungsAuswahl } from './UebungsAuswahl'
-import { WorkoutUebersicht } from './WorkoutUebersicht'
+import { WorkoutUebersicht, type Start } from './WorkoutUebersicht'
 
 const ARTEN: { wert: Art; label: string }[] = [
   { wert: 'classic', label: 'Classic' },
@@ -22,10 +22,11 @@ const ARTEN: { wert: Art; label: string }[] = [
 type Lauf = { uebungIds: string[]; timer: TimerEinstellung; workoutId?: string }
 type Ansicht =
   | { typ: 'start' }
-  | { typ: 'auswahl' }
+  | { typ: 'auswahl'; uebungIds?: string[] }
   | { typ: 'uebersicht'; uebungIds: string[]; favorit?: Workout }
   | { typ: 'lauf'; lauf: Lauf }
   | { typ: 'ende'; lauf: Lauf; dauerSek: number }
+  | { typ: 'classic'; start: Start }
 
 export function Training() {
   const [art, setArt] = useState<Art>('classic')
@@ -47,22 +48,41 @@ export function Training() {
     return (
       <UebungsAuswahl
         art={art}
+        start={ansicht.uebungIds}
         onZurueck={() => setAnsicht({ typ: 'start' })}
         onWeiter={(uebungIds) => setAnsicht({ typ: 'uebersicht', uebungIds })}
       />
     )
   }
 
-  if (art === 'classic' && ansicht.typ === 'uebersicht') {
-    // Übersicht und Training für Classic folgen in 4b und 4c.
+  if (ansicht.typ === 'uebersicht') {
+    return (
+      <WorkoutUebersicht
+        art={art}
+        uebungIds={ansicht.uebungIds}
+        favorit={ansicht.favorit}
+        onZurueck={() => setAnsicht(ansicht.favorit ? { typ: 'start' } : { typ: 'auswahl', uebungIds: ansicht.uebungIds })}
+        onStart={(d) => {
+          if (art === 'classic') return setAnsicht({ typ: 'classic', start: d })
+          void audioEntsperren() // direkt im Tippen auf „Starten“ (iOS)
+          setAnsicht({ typ: 'lauf', lauf: { uebungIds: d.uebungIds, timer: d.timer!, workoutId: d.workoutId } })
+        }}
+      />
+    )
+  }
+
+  if (ansicht.typ === 'classic') {
+    // Geführtes Training für Classic folgt in 4c.
     return (
       <div className="vollbild">
         <section className="screen">
-          <Button variante="text" className="zurueck" onClick={() => setAnsicht({ typ: 'auswahl' })}>
+          <Button variante="text" className="zurueck" onClick={() => setAnsicht({ typ: 'start' })}>
             Zurück
           </Button>
-          <h1 className="title">Übersicht</h1>
-          <p className="leer">{ansicht.uebungIds.length} Übungen gewählt. Die Übersicht folgt in Schritt 4b.</p>
+          <h1 className="title">Training</h1>
+          <p className="leer">
+            {ansicht.start.uebungIds.length} Übungen, {ansicht.start.sets.reduce((a, b) => a + b, 0)} Sets. Das geführte Training folgt in Schritt 4c.
+          </p>
         </section>
       </div>
     )
@@ -70,19 +90,6 @@ export function Training() {
 
   if (art !== 'classic') {
     switch (ansicht.typ) {
-      case 'uebersicht':
-        return (
-          <WorkoutUebersicht
-            art={art}
-            uebungIds={ansicht.uebungIds}
-            favorit={ansicht.favorit}
-            onZurueck={() => setAnsicht(ansicht.favorit ? { typ: 'start' } : { typ: 'auswahl' })}
-            onStart={(l) => {
-              void audioEntsperren() // direkt im Tippen auf „Starten“ (iOS)
-              setAnsicht({ typ: 'lauf', lauf: l })
-            }}
-          />
-        )
       case 'lauf':
         return (
           <div className="vollbild">
