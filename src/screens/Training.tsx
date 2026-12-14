@@ -2,11 +2,12 @@ import { useCallback, useState } from 'react'
 import { Button } from '../components/Button'
 import { SegmentTabs } from '../components/SegmentTabs'
 import { Zeile } from '../components/Zeile'
-import { uebung } from '../data/catalog'
+import { PROGRAMME, uebung, type Programm } from '../data/catalog'
 import { speichereSession } from '../data/sessions'
 import type { Art, TimerEinstellung, Workout } from '../data/types'
 import { useLive } from '../data/useLive'
 import { ladeFavoriten } from '../data/workouts'
+import { gesamtMs, planen } from '../timer/engine'
 import { audioEntsperren } from '../timer/sounds'
 import { ClassicEnde } from './ClassicEnde'
 import { ClassicLauf, type ClassicErgebnis } from './ClassicLauf'
@@ -25,7 +26,7 @@ type Lauf = { uebungIds: string[]; timer: TimerEinstellung; workoutId?: string }
 type Ansicht =
   | { typ: 'start' }
   | { typ: 'auswahl'; uebungIds?: string[] }
-  | { typ: 'uebersicht'; uebungIds: string[]; favorit?: Workout }
+  | { typ: 'uebersicht'; uebungIds: string[]; favorit?: Workout; vorlage?: Programm }
   | { typ: 'lauf'; lauf: Lauf }
   | { typ: 'ende'; lauf: Lauf; dauerSek: number }
   | { typ: 'classic'; start: Start }
@@ -64,7 +65,8 @@ export function Training() {
         art={art}
         uebungIds={ansicht.uebungIds}
         favorit={ansicht.favorit}
-        onZurueck={() => setAnsicht(ansicht.favorit ? { typ: 'start' } : { typ: 'auswahl', uebungIds: ansicht.uebungIds })}
+        vorlage={ansicht.vorlage}
+        onZurueck={() => setAnsicht(ansicht.favorit || ansicht.vorlage ? { typ: 'start' } : { typ: 'auswahl', uebungIds: ansicht.uebungIds })}
         onStart={(d) => {
           if (art === 'classic') return setAnsicht({ typ: 'classic', start: d })
           void audioEntsperren() // direkt im Tippen auf „Starten“ (iOS)
@@ -125,6 +127,21 @@ export function Training() {
     <section className="screen screen--fuellen">
       <h1 className="title">Training</h1>
       <SegmentTabs label="Trainingsart" optionen={ARTEN} wert={art} onWechsel={setArt} />
+      {art === 'mobility' && (
+        <>
+          <h2 className="label screen__abstand">Programme</h2>
+          <div className="liste">
+            {PROGRAMME.map((pr) => (
+              <Zeile
+                key={pr.id}
+                titel={pr.name}
+                info={`${pr.uebungIds.length} Übungen, ${Math.round(gesamtMs(planen({ ...pr.timer, uebungen: pr.uebungIds.length, countdown: 0 })) / 60000)} Min.`}
+                onTippen={() => setAnsicht({ typ: 'uebersicht', uebungIds: pr.uebungIds, vorlage: pr })}
+              />
+            ))}
+          </div>
+        </>
+      )}
       <h2 className="label screen__abstand">Favoriten</h2>
       {favoriten.length === 0 ? (
         <p className="leer leer--klein">Noch keine Favoriten.</p>

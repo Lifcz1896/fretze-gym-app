@@ -23,20 +23,21 @@ type Props = {
   art: Art
   uebungIds: string[]
   favorit?: Workout
+  vorlage?: { name: string; ziel: string; timer: TimerEinstellung } // fertiges Programm
   onZurueck: () => void
   onStart: (daten: Start) => void
 }
 
 /** Schritt 2: Reihenfolge per Ziehen, Timer (Interval/Mobility) oder Sets (Classic), Favorit, Starten. */
-export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart }: Props) {
+export function WorkoutUebersicht({ art, uebungIds, favorit, vorlage, onZurueck, onStart }: Props) {
   const [ids, setIds] = useState(uebungIds)
   const classic = art === 'classic'
-  const [timer, setTimer] = useState<TimerEinstellung>(favorit?.timer ?? STANDARD_TIMER[classic ? 'interval' : art])
+  const [timer, setTimer] = useState<TimerEinstellung>(favorit?.timer ?? vorlage?.timer ?? STANDARD_TIMER[classic ? 'interval' : art])
   // Sets pro Übung (nur Classic), gemerkt nach Übungs-Id, damit Ziehen sie mitnimmt
   const [sets, setSets] = useState<Record<string, number>>(() =>
     Object.fromEntries(uebungIds.map((id) => [id, favorit?.uebungen.find((u) => u.uebungId === id)?.sets || STANDARD_SETS])),
   )
-  const [name, setName] = useState('')
+  const [name, setName] = useState(vorlage?.name ?? '')
   const [gespeichert, setGespeichert] = useState<Workout | undefined>(favorit)
   const [frageLoeschen, setFrageLoeschen] = useState(false)
   const [detail, setDetail] = useState<string | null>(null)
@@ -75,7 +76,8 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart 
         <Button variante="text" className="zurueck" onClick={onZurueck}>
           Zurück
         </Button>
-        <h1 className="title">{gespeichert?.name ?? 'Übersicht'}</h1>
+        <h1 className="title">{gespeichert?.name ?? vorlage?.name ?? 'Übersicht'}</h1>
+        {vorlage && !gespeichert && <p className="letztes__info">{vorlage.ziel}</p>}
 
         <h2 className="label">Reihenfolge</h2>
         <SortierListe eintraege={eintraege} onNeueReihenfolge={setIds} onInfo={setDetail} />

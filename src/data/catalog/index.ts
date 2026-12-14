@@ -25,3 +25,4 @@ export function nachGruppe(liste: Uebung[]): [string, Uebung[]][] {
   for (const u of liste) m.set(u.gruppe, [...(m.get(u.gruppe) ?? []), u])
   return [...m]
 }
+export { PROGRAMME, type Programm } from './programme'
