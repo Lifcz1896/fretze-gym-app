@@ -1156,3 +1156,255 @@
   stroke: var(--figur-gewicht);
   stroke-width: 2.5;
 }
+
+/* Rollende Zahl (ZahlFeld bei Plus/Minus) */
+.zahl__wert--hoch {
+  animation: roll-hoch var(--dauer-roll) var(--ease-sanft);
+}
+.zahl__wert--runter {
+  animation: roll-runter var(--dauer-roll) var(--ease-sanft);
+}
+@keyframes roll-hoch {
+  from {
+    transform: translateY(var(--roll-weg));
+    opacity: 0;
+  }
+}
+@keyframes roll-runter {
+  from {
+    transform: translateY(calc(-1 * var(--roll-weg)));
+    opacity: 0;
+  }
+}
+
+/* Pillen-Knopf (z. B. Beenden) */
+.pille-knopf {
+  min-height: var(--touch-min);
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--radius-rund);
+  background: var(--c-kreide-knopf);
+  color: var(--c-ink);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dauer-feder) var(--ease-feder);
+}
+.pille-knopf:active {
+  transform: scale(var(--druck-klein));
+  transition-duration: var(--dauer-druck);
+}
+
+/* Sätze einer Übung als Gruppe */
+.satzgruppe {
+  background: var(--c-kreide);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.satzgruppe__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.satz {
+  border-bottom: var(--line);
+  transition: background-color var(--dauer-kurz);
+}
+.satz--aktuell {
+  background: var(--c-kreide-aktiv);
+}
+.satz__zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: calc(var(--touch-min) + var(--sp-3));
+  padding: 0 var(--sp-2) 0 var(--sp-4);
+}
+.satz__nr {
+  width: var(--sp-6);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--c-muted);
+  font-variant-numeric: tabular-nums;
+}
+.satz__text {
+  flex: 1;
+  font-size: var(--fs-button);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink);
+}
+.satz--fertig:not(.satz--aktuell) .satz__text {
+  color: var(--c-muted);
+}
+.satz:not(.satz--aktuell):not(.satz--fertig) .satz__text {
+  color: var(--c-muted);
+}
+.satz__text--knopf {
+  min-height: var(--touch-min);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-family: var(--font-cond);
+  cursor: pointer;
+}
+.satz__marke-knopf,
+.satz__marke--fertig,
+.satz__marke--offen {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.satz__marke-knopf {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dauer-feder) var(--ease-feder);
+}
+.satz__marke-knopf:active {
+  transform: scale(var(--druck-klein));
+  transition-duration: var(--dauer-druck);
+}
+.satz__marke,
+.satz__marke--offen::before {
+  content: '';
+  width: var(--satz-marke-d);
+  height: var(--satz-marke-d);
+  border-radius: var(--radius-rund);
+  border: var(--bw-strong) solid var(--c-border);
+  box-sizing: border-box;
+}
+.satz__marke-knopf .satz__marke {
+  border-color: var(--c-ink);
+}
+.satz__marke--fertig {
+  position: relative;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+}
+.satz__marke--fertig::before {
+  content: '';
+  position: absolute;
+  width: var(--satz-marke-d);
+  height: var(--satz-marke-d);
+  border-radius: var(--radius-rund);
+  background: var(--c-ink);
+  animation: haken-pop var(--dauer-pop) var(--ease-feder);
+}
+.satz__haken {
+  position: relative;
+  width: calc(var(--satz-marke-d) * 0.56);
+  height: calc(var(--satz-marke-d) * 0.56);
+  fill: none;
+  stroke: var(--c-on-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  animation: haken-zeichnen var(--dauer-haken) 0.08s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+@keyframes haken-zeichnen {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes haken-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+.satz__felder {
+  padding: 0 var(--sp-3) var(--sp-3);
+  animation: auftritt var(--dauer-roll) var(--ease-sanft);
+}
+.satz__eingabe {
+  background: var(--c-bg);
+  border-radius: var(--radius-l);
+  padding: 0 var(--sp-3);
+}
+.satz__eingabe > .zahl + .zahl {
+  border-top: var(--line);
+}
+.satzgruppe__plus {
+  width: 100%;
+  min-height: calc(var(--touch-min) + var(--sp-1));
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+
+/* Pausen-Pille nach jedem Satz */
+.pause-pille {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--pille-h);
+  padding: 0 var(--sp-1) 0 var(--sp-5);
+  border-radius: var(--radius-rund);
+  background: var(--c-kreide);
+  animation: pille-rein var(--dauer-feder) var(--ease-feder) both;
+}
+@keyframes pille-rein {
+  from {
+    transform: translateY(var(--sp-8)) scale(0.9);
+    opacity: 0;
+  }
+}
+.pause-pille__balken {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fortschritt-h);
+  background: var(--c-rest-bar);
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}
+.pause-pille__label {
+  font-size: var(--fs-body);
+  color: var(--c-muted);
+}
+.pause-pille__zeit {
+  flex: 1;
+  font-size: var(--fs-name);
+  font-weight: 600;
+  color: var(--c-num);
+  font-variant-numeric: tabular-nums;
+}
+.pause-pille__weg {
+  min-height: var(--touch-min);
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-rund);
+  border: var(--bw) solid var(--c-border);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  cursor: pointer;
+}

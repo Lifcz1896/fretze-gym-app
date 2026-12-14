@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '../components/Button'
-import { SatzListe, satzText } from '../components/SatzListe'
+import { satzText } from '../components/SatzListe'
+import { SatzGruppe } from '../components/SatzGruppe'
+import { PausenPille } from '../components/PausenPille'
+import { ZurueckKnopf } from '../components/ZurueckKnopf'
+import { mmss } from '../timer/format'
 import { ZahlFeld } from '../components/ZahlFeld'
 import { uebung } from '../data/catalog'
 import { neueId } from '../data/db'
@@ -19,6 +23,7 @@ type Props = {
 }
 
 const STANDARD_WDH = 10
+const SATZPAUSE = 90 // Sekunden
 
 /** Geführtes Training Classic: Übung für Übung, Satz für Satz. Jeder Satz wird sofort gespeichert. */
 export function ClassicLauf({ start, onFertig, onAbbruch }: Props) {
@@ -33,6 +38,8 @@ export function ClassicLauf({ start, onFertig, onAbbruch }: Props) {
   const [frageBeenden, setFrageBeenden] = useState(false)
   const [speichert, setSpeichert] = useState(false)
   const [bearbeite, setBearbeite] = useState<number | null>(null) // Index des Satzes, der geändert wird
+  const [pauseBis, setPauseBis] = useState<number | null>(null) // Zeitstempel, bis wann die Satzpause läuft
+  const pauseEnde = useCallback(() => setPauseBis(null), [])
   const erfasstRef = useRef(erfasst)
   erfasstRef.current = erfasst
 
@@ -68,6 +75,8 @@ export function ClassicLauf({ start, onFertig, onAbbruch }: Props) {
     const satz = await speichereSatz(session.current, { uebungId: id, nummer: satzNr, gewichtKg: gewicht, wiederholungen: wdh })
     setErfasst((alt) => alt.map((liste, i) => (i === index ? [...liste, { id: satz.id, gewichtKg: gewicht, wiederholungen: wdh }] : liste)))
     setSpeichert(false)
+    // Satzpause, ausser nach dem allerletzten geplanten Satz
+    if (!(letzteUebung && satzNr >= geplant[index])) setPauseBis(Date.now() + SATZPAUSE * 1000)
   }
 
   function aendernStarten(i: number) {
@@ -113,43 +122,56 @@ export function ClassicLauf({ start, onFertig, onAbbruch }: Props) {
   const weiter = () => (letzteUebung ? void abschliessen() : setIndex((i) => i + 1))
   const plusSatz = () => setGeplant((g) => g.map((n, i) => (i === index ? Math.max(n, fertigHier.length) + 1 : n)))
 
+  const fortschritt = (i: number) => (i < index ? 1 : i > index ? 0 : Math.min(1, fertigHier.length / Math.max(1, geplant[index])))
+  const felder = (
+    <div className="satz__eingabe">
+      <ZahlFeld label={kg ? 'Zusatz kg' : 'kg'} wert={gewicht} min={0} max={500} schritt={2.5} dezimal onWechsel={setGewicht} />
+      <ZahlFeld label="Wiederholungen" wert={wdh} min={1} max={100} schritt={1} onWechsel={setWdh} />
+    </div>
+  )
+
   return (
     <div className="lauf">
       <div className="lauf__kopf">
-        <Button variante="text" className="zurueck" onClick={() => (frageBeenden ? void abschliessen() : setFrageBeenden(true))}>
-          {frageBeenden ? 'Wirklich beenden?' : 'Beenden'}
-        </Button>
-        {index > 0 && (
-          <Button variante="text" className="zurueck" onClick={() => setIndex((i) => i - 1)}>
-            ‹ Vorherige
-          </Button>
-        )}
-      </div>
-      <p className="label">
-        Übung {index + 1} von {uebungIds.length}
-      </p>
-      <h1 className="title">{u?.name ?? id}</h1>
-      <p className="label">
-        {bearbeite !== null
-          ? `Satz ${bearbeite + 1} ändern`
-          : alleErledigt
-            ? `${fertigHier.length} ${fertigHier.length === 1 ? 'Satz' : 'Sätze'} erledigt`
-            : `Satz ${satzNr} von ${geplant[index]}`}
-      </p>
-      {vergleich && (
-        <p className="label">Letztes Mal: {satzText(vergleich.gewichtKg, vergleich.wiederholungen, kg)}</p>
-      )}
-
-      {(!alleErledigt || bearbeite !== null) && (
-        <div className="liste">
-          <ZahlFeld label={kg ? 'Zusatz kg' : 'kg'} wert={gewicht} min={0} max={500} schritt={2.5} dezimal onWechsel={setGewicht} />
-          <ZahlFeld label="Wiederholungen" wert={wdh} min={1} max={100} schritt={1} onWechsel={setWdh} />
+        {index > 0 ? <ZurueckKnopf label="Vorherige Übung" onClick={() => setIndex((i) => i - 1)} /> : <span className="lauf__platz" />}
+        <div className="lauf__mitte">
+          <span className="label">{start.name ?? 'Classic'}</span>
+          <Laufzeit seit={session.current.start} />
         </div>
-      )}
+        <button type="button" className="pille-knopf" onClick={() => (frageBeenden ? void abschliessen() : setFrageBeenden(true))}>
+          {frageBeenden ? 'Wirklich?' : 'Beenden'}
+        </button>
+      </div>
+      <div className="lauf__fortschritt" aria-hidden>
+        {uebungIds.map((x, i) => (
+          <span key={x + i} className="lauf__segment">
+            <span style={{ transform: `scaleX(${fortschritt(i)})` }} />
+          </span>
+        ))}
+      </div>
+      <div>
+        <p className="label">
+          Übung {index + 1} von {uebungIds.length}
+        </p>
+        <h1 className="title title--gross">{u?.name ?? id}</h1>
+        {vergleich && <p className="label">Letztes Mal: {satzText(vergleich.gewichtKg, vergleich.wiederholungen, kg)}</p>}
+      </div>
 
-      <SatzListe saetze={fertigHier} koerpergewicht={kg} aktiv={bearbeite} onTippen={aendernStarten} />
+      <SatzGruppe
+        geplant={geplant[index]}
+        erledigt={fertigHier}
+        vorschau={{ gewichtKg: gewicht, wiederholungen: wdh }}
+        koerpergewicht={kg}
+        bearbeite={bearbeite}
+        speichert={speichert}
+        onSpeichern={() => void satzSpeichern()}
+        onAendern={aendernStarten}
+        onPlus={plusSatz}
+        felder={felder}
+      />
 
       <div className="lauf__knoepfe">
+        {pauseBis && <PausenPille key={pauseBis} ende={pauseBis} dauerSek={SATZPAUSE} onEnde={pauseEnde} />}
         {bearbeite !== null ? (
           <>
             <Button variante="text" onClick={aendernAbbrechen}>
@@ -160,23 +182,28 @@ export function ClassicLauf({ start, onFertig, onAbbruch }: Props) {
             </Button>
           </>
         ) : alleErledigt ? (
-          <>
-            <Button variante="text" onClick={plusSatz}>
-              + Satz
-            </Button>
-            <Button onClick={weiter}>{letzteUebung ? 'Training abschliessen' : 'Nächste Übung'}</Button>
-          </>
+          <Button onClick={weiter}>{letzteUebung ? 'Training abschliessen' : 'Nächste Übung'}</Button>
         ) : (
           <>
             <Button variante="text" onClick={weiter}>
               {letzteUebung ? 'Training abschliessen' : 'Nächste Übung'}
             </Button>
             <Button disabled={speichert} onClick={() => void satzSpeichern()}>
-              Satz speichern
+              Satz {satzNr} abschliessen
             </Button>
           </>
         )}
       </div>
     </div>
   )
+}
+
+/** Laufzeit seit Trainingsbeginn, aus dem Zeitstempel berechnet. */
+function Laufzeit({ seit }: { seit: number }) {
+  const [jetzt, setJetzt] = useState(Date.now)
+  useEffect(() => {
+    const t = setInterval(() => setJetzt(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  return <span className="lauf__zeit">{mmss((jetzt - seit) / 1000)}</span>
 }

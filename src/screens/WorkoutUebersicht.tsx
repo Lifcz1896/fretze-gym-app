@@ -18,7 +18,7 @@ export const STANDARD_TIMER: Record<Exclude<Art, 'classic'>, TimerEinstellung> =
   mobility: { belastung: 45, pause: 15, runden: 2, rundenpause: 30 },
 }
 
-export type Start = { uebungIds: string[]; timer?: TimerEinstellung; sets: number[]; workoutId?: string }
+export type Start = { uebungIds: string[]; timer?: TimerEinstellung; sets: number[]; workoutId?: string; name?: string }
 
 type Props = {
   art: Art
@@ -62,7 +62,7 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, vorlage, onZurueck,
   async function starten() {
     // Ein geöffneter Favorit übernimmt geänderte Reihenfolge und Zeiten
     if (gespeichert) await speichereWorkout(alsWorkout(gespeichert))
-    onStart({ uebungIds: ids, timer: classic ? undefined : timer, sets: ids.map((id) => sets[id]), workoutId: gespeichert?.id })
+    onStart({ uebungIds: ids, timer: classic ? undefined : timer, sets: ids.map((id) => sets[id]), workoutId: gespeichert?.id, name: gespeichert?.name ?? vorlage?.name })
   }
 
   async function loeschen() {
