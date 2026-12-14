@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ANIMATIONEN } from './animationen'
-import { bilder, type P, type Skelett, type Teil } from './rig'
+import { bilder, type Form, type P, type Skelett, type Teil } from './rig'
 
 const punkte = (ps: P[]) => ps.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')
 const entlang = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
@@ -36,6 +36,17 @@ function bund(s: Skelett): P[] {
   ]
 }
 
+/** Quadratischer Ausschnitt um die Figur (für das kleine Standbild). */
+function ausschnitt(s: Skelett): string {
+  const ps = [...s.rumpf, ...s.beine[0], ...s.beine[1], ...s.arme[0], ...s.arme[1], s.kopf]
+  const xs = ps.map((p) => p[0])
+  const ys = [...ps.map((p) => p[1]), s.kopf[1] - 7]
+  const seite = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 16
+  const mx = (Math.max(...xs) + Math.min(...xs)) / 2
+  const my = (Math.max(...ys) + Math.min(...ys)) / 2
+  return [mx - seite / 2, my - seite / 2, seite, seite].map((v) => v.toFixed(1)).join(' ')
+}
+
 function useWenigBewegung() {
   const [wenig, setWenig] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
@@ -56,7 +67,9 @@ export function Figur({ id, klein = false }: { id: string; klein?: boolean }) {
   const wenig = useWenigBewegung()
   const a = ANIMATIONEN[id]
   if (!a) return null
-  const frames = bilder(a.posen[0], a.posen[1], a.halten ? 6 : 10)
+  const alle = bilder(a.posen, a.halten ? 6 : a.posen.length > 2 ? 8 : 10)
+  // Klein (Liste): Standbild aus der Mitte der Bewegung, dort ist sie am deutlichsten
+  const frames = klein ? [alle[Math.floor(alle.length / 2)]] : alle
   const dauer = `${a.dauer ?? 2.4}s`
   const laeuft = !wenig && !klein
 
@@ -86,14 +99,43 @@ export function Figur({ id, klein = false }: { id: string; klein?: boolean }) {
     </g>
   )
   const hand = (s: Skelett) => s.arme[0][2]
+  const fuss = (s: Skelett) => s.beine[0][2]
+  // Gerät, das an einem Körperpunkt hängt und mitläuft
+  const mit = (ort: (s: Skelett) => P, inhalt: ReactNode, klasse = '') => (
+    <g className={klasse} transform={`translate(${ort(frames[0])[0].toFixed(1)} ${ort(frames[0])[1].toFixed(1)})`}>
+      {laeuft && (
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values={frames.map((f) => `${ort(f)[0].toFixed(1)} ${ort(f)[1].toFixed(1)}`).join(';')}
+          dur={dauer}
+          repeatCount="indefinite"
+        />
+      )}
+      {inhalt}
+    </g>
+  )
+  const kabelZiel = a.kabel?.an === 'fuss' ? fuss : hand
+  const schiene = a.smith ? hand(frames[0])[0] : null
 
   return (
-    <svg className={klein ? 'figur figur--klein' : 'figur'} viewBox="0 0 120 100" role="img" aria-label="Bewegungsablauf">
-      {a.geraete?.matte && <rect className="figur__matte" x={6} y={92.5} width={108} height={4} rx={2} />}
-      {a.geraete?.reck !== undefined && <line className="figur__geraet" x1={30} x2={100} y1={a.geraete.reck} y2={a.geraete.reck} />}
-      {a.geraete?.bank && <rect className="figur__bank" x={a.geraete.bank[0]} y={a.geraete.bank[1]} width={a.geraete.bank[2]} height={a.geraete.bank[3]} />}
+    <svg
+      className={klein ? 'figur figur--klein' : 'figur'}
+      viewBox={klein ? ausschnitt(frames[0]) : '0 -14 120 114'}
+      {...(klein ? { 'aria-hidden': true } : { role: 'img', 'aria-label': 'Bewegungsablauf' })}
+    >
+      {a.matte && <rect className="figur__matte" x={4} y={92.5} width={112} height={4} rx={2} />}
+      {a.formen?.map((f, i) => <Formteil key={i} f={f} />)}
+      {schiene !== null && <line className="figur__gestell" x1={schiene} x2={schiene} y1={-14} y2={92.5} />}
+      {a.kabel && (
+        <>
+          <line className="figur__gestell" x1={a.kabel.von[0]} x2={a.kabel.von[0]} y1={-14} y2={92.5} />
+          <circle className="figur__polster" cx={a.kabel.von[0]} cy={a.kabel.von[1]} r={3} />
+        </>
+      )}
       {bein(1)}
       {arm(1)}
+      {a.inHand && a.beide && mit((s) => s.arme[1][2], <GeraetInHand teil={a.inHand} />, 'figur--fern')}
       {linie((s) => [s.rumpf[0], s.rumpf[1], entlang(s.rumpf[1], s.rumpf[2], 0.75)], 'figur__shirt figur__rumpf')}
       <polygon className="figur__bund" points={punkte(bund(frames[0]))}>
         {anim('points', frames.map((f) => punkte(bund(f))))}
@@ -109,34 +151,63 @@ export function Figur({ id, klein = false }: { id: string; klein?: boolean }) {
       <polygon className="figur__haar" points={punkte(haar(frames[0]))}>
         {anim('points', frames.map((f) => punkte(haar(f))))}
       </polygon>
+      {a.vorne?.map((f, i) => <Formteil key={i} f={f} />)}
       {bein(0)}
-      {arm(0)}
-      {a.inHand && (
-        <g transform={`translate(${hand(frames[0])[0].toFixed(1)} ${hand(frames[0])[1].toFixed(1)})`}>
-          {laeuft && (
-            <animateTransform
-              attributeName="transform"
-              type="translate"
-              values={frames.map((f) => `${hand(f)[0].toFixed(1)} ${hand(f)[1].toFixed(1)}`).join(';')}
-              dur={dauer}
-              repeatCount="indefinite"
-            />
-          )}
-          <GeraetInHand teil={a.inHand} />
-        </g>
+      {a.amFuss && mit(fuss, <GeraetInHand teil={a.amFuss.teil} versatz={a.amFuss.versatz} />)}
+      {a.kabel && (
+        <line className="figur__kabel" x1={a.kabel.von[0]} y1={a.kabel.von[1]} x2={kabelZiel(frames[0])[0].toFixed(1)} y2={kabelZiel(frames[0])[1].toFixed(1)}>
+          {anim('x2', frames.map((f) => kabelZiel(f)[0].toFixed(1)))}
+          {anim('y2', frames.map((f) => kabelZiel(f)[1].toFixed(1)))}
+        </line>
       )}
+      {arm(0)}
+      {a.inHand && mit(hand, <GeraetInHand teil={a.inHand} />)}
     </svg>
   )
 }
 
-function GeraetInHand({ teil }: { teil: Teil }) {
+function Formteil({ f }: { f: Form }) {
+  const k = `figur__${f.art ?? ('linie' in f ? 'gestell' : 'polster')}`
+  if ('rect' in f) return <rect className={k} x={f.rect[0]} y={f.rect[1]} width={f.rect[2]} height={f.rect[3]} rx={1.5} />
+  if ('linie' in f) return <line className={k} x1={f.linie[0]} y1={f.linie[1]} x2={f.linie[2]} y2={f.linie[3]} />
+  if ('kreis' in f) return <circle className={k} cx={f.kreis[0]} cy={f.kreis[1]} r={f.kreis[2]} />
+  return <polygon className={k} points={punkte(f.poly)} />
+}
+
+function GeraetInHand({ teil, versatz = [0, 0] }: { teil: Teil; versatz?: P }) {
+  const v = `translate(${versatz[0]} ${versatz[1]})`
   if (teil === 'kettlebell')
     return (
-      <>
+      <g transform={v}>
         <path className="figur__griff" d="M-3.5 1 Q0 -3.5 3.5 1" />
         <circle className="figur__gewicht" cx={0} cy={6} r={5.5} />
-      </>
+      </g>
     )
-  if (teil === 'kurzhantel') return <rect className="figur__gewicht" x={-5} y={-2} width={10} height={4} rx={1} />
-  return <line className="figur__geraet" x1={-8} x2={8} y1={0} y2={0} />
+  if (teil === 'kurzhantel')
+    return (
+      <g transform={v}>
+        <rect className="figur__gewicht" x={-6} y={-1.2} width={12} height={2.4} rx={1} />
+        <rect className="figur__gewicht" x={-7} y={-3.5} width={3.5} height={7} rx={1} />
+        <rect className="figur__gewicht" x={3.5} y={-3.5} width={3.5} height={7} rx={1} />
+      </g>
+    )
+  // Langhantel von der Seite: man sieht die Scheibe
+  if (teil === 'scheibe')
+    return (
+      <g transform={v}>
+        <circle className="figur__gewicht" r={8} />
+        <circle className="figur__nabe" r={2} />
+      </g>
+    )
+  if (teil === 'rolle')
+    return (
+      <g transform={`${v} translate(0 1)`}>
+        <circle className="figur__polster" r={5} />
+        <circle className="figur__nabe" r={1.5} />
+      </g>
+    )
+  if (teil === 'platte')
+    return <rect className="figur__polster" x={-2} y={-11} width={4.5} height={22} rx={1.5} transform={`${v} rotate(50)`} />
+  if (teil === 'polster') return <circle className="figur__polster" r={4} transform={v} />
+  return <rect className="figur__gestell-fl" x={-1.5} y={-4} width={3} height={8} rx={1.5} transform={v} />
 }

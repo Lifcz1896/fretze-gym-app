@@ -730,8 +730,11 @@
   background: var(--c-bg);
 }
 .figur--klein {
+  flex: none;
   width: var(--touch-min);
   height: var(--touch-min);
+  margin-right: var(--sp-3);
+  background: transparent;
 }
 .figur polyline {
   fill: none;
@@ -792,16 +795,30 @@
 .figur__matte {
   fill: var(--figur-matte);
 }
-.figur__geraet {
-  stroke: var(--c-muted);
+.figur__polster {
+  fill: var(--figur-polster);
+}
+.figur__gestell {
+  fill: var(--figur-gestell);
+  stroke: var(--figur-gestell);
   stroke-width: 3;
   stroke-linecap: round;
 }
-.figur__bank {
-  fill: var(--figur-matte);
+.figur__gestell-fl {
+  fill: var(--figur-gestell);
+}
+.figur__kabel {
+  stroke: var(--figur-gestell);
+  stroke-width: 1;
 }
 .figur__gewicht {
   fill: var(--figur-gewicht);
+}
+.figur__nabe {
+  fill: var(--figur-polster);
+}
+.figur--fern .figur__gewicht {
+  fill: var(--figur-schuh-fern);
 }
 .figur__griff {
   fill: none;

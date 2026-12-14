@@ -56,7 +56,7 @@ export function UebungsAuswahl({ art, start = [], onZurueck, onWeiter }: Props) 
             {filter === 'Alle' && <h2 className="label gruppe__titel">{gruppe}</h2>}
             {uebungen.map((u) => {
               const i = gewaehlt.indexOf(u.id)
-              return <AuswahlZeile key={u.id} name={u.name} nummer={i < 0 ? null : i + 1} onTippen={() => umschalten(u.id)} onInfo={() => setDetail(u.id)} />
+              return <AuswahlZeile key={u.id} id={u.id} name={u.name} nummer={i < 0 ? null : i + 1} onTippen={() => umschalten(u.id)} onInfo={() => setDetail(u.id)} />
             })}
           </div>
         ))}

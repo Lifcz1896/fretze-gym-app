@@ -41,6 +41,8 @@
   --figur-schuh-fern: #8a5607;
   --figur-gewicht: #b8730a;
   --figur-matte: #e4e4e4;
+  --figur-polster: #3f4452;
+  --figur-gestell: #a3a9ba;
 
   /* Schriften */
   --font-serif: 'Instrument Serif', Georgia, serif;
@@ -104,6 +106,8 @@
   --figur-schuh-fern: #c4862c;
   --figur-gewicht: #f0a840;
   --figur-matte: #2a3352;
+  --figur-polster: #0c1122;
+  --figur-gestell: #5a6385;
 
   color-scheme: dark;
 }

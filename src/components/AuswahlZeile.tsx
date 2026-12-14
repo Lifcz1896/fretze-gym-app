@@ -1,6 +1,8 @@
 import { Info } from '@phosphor-icons/react/dist/csr/Info'
+import { Figur } from './figur/Figur'
 
 type Props = {
+  id: string
   name: string
   nummer: number | null // Position in der Auswahl, null = nicht gewählt
   onTippen: () => void
@@ -8,12 +10,13 @@ type Props = {
 }
 
 /** Zeile zum An- und Abwählen. Gewählte Zeilen zeigen ihre Reihenfolge-Nummer.
- *  Das ⓘ öffnet die Erklärung der Übung. */
-export function AuswahlZeile({ name, nummer, onTippen, onInfo }: Props) {
+ *  Das ⓘ öffnet die Erklärung der Übung. Links ein kleines Standbild der Bewegung. */
+export function AuswahlZeile({ id, name, nummer, onTippen, onInfo }: Props) {
   const gewaehlt = nummer !== null
   return (
     <div className="wahl">
       <button type="button" role="checkbox" aria-checked={gewaehlt} className="wahl__knopf" onClick={onTippen}>
+        <Figur id={id} klein />
         <span className="wahl__name">{name}</span>
       </button>
       <button type="button" className="wahl__info" aria-label={`${name} erklären`} onClick={onInfo}>

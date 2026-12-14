@@ -14,16 +14,31 @@ export type Pose = {
   haende: [P, P] // nah, fern
   knie?: [Beugung, Beugung]
   ellbogen?: [Beugung, Beugung]
+  hoch?: number // Schultern hochziehen (Shrugs), in Einheiten
 }
 
-export type Teil = 'kurzhantel' | 'kettlebell' | 'stange'
+export type Teil = 'kurzhantel' | 'kettlebell' | 'scheibe' | 'griff' | 'rolle' | 'platte' | 'polster'
+
+export type Art = 'polster' | 'gestell'
+/** Feste Form eines Geräts (Bank, Maschine, Wand). Rechtecke, Flächen und Kreise sind gefüllt, Linien gezogen. */
+export type Form =
+  | { rect: [number, number, number, number]; art?: Art }
+  | { linie: [number, number, number, number]; art?: Art }
+  | { poly: P[]; art?: Art }
+  | { kreis: [number, number, number]; art?: Art }
 
 export type Animation = {
-  posen: [Pose, Pose] // Start und Ende, abgespielt Start → Ende → Start
+  posen: Pose[] // 2 Posen: Start → Ende → Start; mehr Posen: der Reihe nach im Kreis
   dauer?: number // Sekunden pro ganzer Wiederholung
-  halten?: boolean // statische Übung: nur leichtes Atmen zwischen den Posen
-  geraete?: { bank?: [number, number, number, number]; reck?: number; matte?: boolean } // fixe Geräte
+  halten?: boolean // statische Übung: nur leichte Bewegung zwischen den Posen
+  matte?: boolean
+  formen?: Form[] // fixe Geräte hinter der Figur
+  vorne?: Form[] // fixe Geräte vor der Figur
   inHand?: Teil // Gerät an der nahen Hand
+  beide?: boolean // gleiches Gerät auch an der fernen Hand
+  amFuss?: { teil: Teil; versatz?: P } // Gerät am nahen Fuss (Beinpresse, Polster)
+  kabel?: { von: P; an?: 'hand' | 'fuss' } // Kabelzug: Rolle bei `von`
+  smith?: boolean // Führungsschiene der Smith Machine an der Hantelstange
 }
 
 export const L = { oberschenkel: 22, unterschenkel: 22, fuss: 7, rumpfU: 14, rumpfO: 14, hals: 9, kopf: 6, oberarm: 15, unterarm: 14 }
@@ -60,7 +75,7 @@ export type Skelett = {
 
 export function skelett(p: Pose): Skelett {
   const mitte = schritt(p.huefte, p.rumpf[0], L.rumpfU)
-  const schulter = schritt(mitte, p.rumpf[1], L.rumpfO)
+  const schulter = schritt(mitte, p.rumpf[1], L.rumpfO + (p.hoch ?? 0))
   const kopf = schritt(schulter, p.kopf ?? p.rumpf[1], L.hals)
   const bein = (i: 0 | 1): P[] => {
     const knoechel = erreichbar(p.huefte, p.fuesse[i], L.oberschenkel + L.unterschenkel - 0.01)
@@ -89,12 +104,19 @@ export function zwischen(a: Pose, b: Pose, t: number): Pose {
     haende: [mixP(a.haende[0], b.haende[0], t), mixP(a.haende[1], b.haende[1], t)],
     knie: a.knie,
     ellbogen: a.ellbogen,
+    hoch: mix(a.hoch ?? 0, b.hoch ?? 0, t),
   }
 }
 
-/** Bilder für eine Wiederholung: Start → Ende → Start, mit sanftem Ein- und Ausschwingen. */
-export function bilder(a: Pose, b: Pose, n = 10): Skelett[] {
+/** Bilder für eine Wiederholung mit sanftem Ein- und Ausschwingen.
+ *  2 Posen: Start → Ende → Start. Mehr Posen: der Reihe nach und zurück zur ersten. */
+export function bilder(posen: Pose[], n = 10): Skelett[] {
   const weich = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
-  const hin = Array.from({ length: n + 1 }, (_, i) => skelett(zwischen(a, b, weich(i / n))))
-  return [...hin, ...hin.slice(0, -1).reverse()]
+  const strecke = (a: Pose, b: Pose) => Array.from({ length: n }, (_, i) => skelett(zwischen(a, b, weich(i / n))))
+  if (posen.length === 2) {
+    const hin = [...strecke(posen[0], posen[1]), skelett(posen[1])]
+    return [...hin, ...hin.slice(0, -1).reverse()]
+  }
+  const alle = posen.flatMap((a, i) => strecke(a, posen[(i + 1) % posen.length]))
+  return [...alle, alle[0]]
 }
