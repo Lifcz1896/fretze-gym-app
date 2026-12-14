@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { Kennzahl } from '../components/Kennzahl'
 import { BalkenDiagramm } from '../components/diagramm/BalkenDiagramm'
 import { FlaechenDiagramm } from '../components/diagramm/FlaechenDiagramm'
+import { Button } from '../components/Button'
 import { MonatsKalender } from '../components/MonatsKalender'
+import { ZahlFeld } from '../components/ZahlFeld'
+import { ladeGewicht, trageGewichtEin } from '../data/gewicht'
 import { satzText } from '../components/SatzListe'
 import { uebung } from '../data/catalog'
 import { trainingsAmTag, trainingsTage, type TagesTraining } from '../data/kalender'
@@ -71,12 +74,14 @@ export function ProfilScreen({ profil }: { profil: Profil }) {
 
       <Statistiken />
 
+      <Gewicht />
+
       <h2 className="label screen__abstand">Kalender</h2>
       <Kalender />
 
       <h2 className="label screen__abstand">Darstellung</h2>
       <SegmentTabs label="Darstellung" optionen={DARSTELLUNGEN} wert={profil.darstellung} onWechsel={(d) => void setzeDarstellung(d)} />
-      <p className="leer leer--klein">Körpergewicht und Backup folgen.</p>
+      <p className="leer leer--klein">Backup folgt.</p>
     </section>
   )
 }
@@ -189,6 +194,56 @@ function Statistiken() {
             />
           )}
         </>
+      )}
+    </>
+  )
+}
+
+/** Weight-Tracker: Gewicht für heute eintragen, Verlauf als Fläche. */
+function Gewicht() {
+  const eintraege = useLive(ladeGewicht)
+  const [kgWert, setKgWert] = useState<number | null>(null)
+  const [gespeichert, setGespeichert] = useState(false)
+  const letzter = eintraege?.at(-1)
+  const wert = kgWert ?? letzter?.kg ?? 75
+  const tagMs = (datum: string) => new Date(datum + 'T12:00').getTime()
+  const veraenderung = eintraege && eintraege.length > 1 ? Math.round((eintraege.at(-1)!.kg - eintraege[0].kg) * 10) / 10 : null
+
+  return (
+    <>
+      <h2 className="label screen__abstand">Körpergewicht</h2>
+      <div className="liste">
+        <ZahlFeld
+          label="Heute, kg"
+          wert={wert}
+          min={30}
+          max={250}
+          schritt={0.1}
+          dezimal
+          onWechsel={(w) => {
+            setKgWert(w)
+            setGespeichert(false)
+          }}
+        />
+      </div>
+      <Button
+        variante="sekundaer"
+        onClick={() => void trageGewichtEin(Math.round(wert * 10) / 10).then(() => setGespeichert(true))}
+      >
+        {gespeichert ? 'Eingetragen' : 'Eintragen'}
+      </Button>
+      {veraenderung !== null && (
+        <p className="letztes__info">
+          Seit {kurzDatum(tagMs(eintraege![0].datum))}: {veraenderung > 0 ? '+' : ''}
+          {veraenderung} kg
+        </p>
+      )}
+      {eintraege && eintraege.length > 0 && (
+        <FlaechenDiagramm
+          label="Körpergewicht"
+          xText={kurzDatum}
+          punkte={eintraege.map((e) => ({ x: tagMs(e.datum), y: e.kg, text: `${e.kg} kg` }))}
+        />
       )}
     </>
   )

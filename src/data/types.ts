@@ -58,4 +58,11 @@ export interface Satz {
   zeitpunkt: number
 }
 
+/** Körpergewicht, ein Eintrag pro Tag (ergänzt in Phase 5d). */
+export interface Koerpergewicht {
+  datum: string // Tag in lokaler Zeit, z. B. „2026-12-14“
+  kg: number
+  zeitpunkt: number // wann eingetragen (ms)
+}
+
 export const STANDARD_SETS = 3
