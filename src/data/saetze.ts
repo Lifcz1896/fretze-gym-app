@@ -28,3 +28,8 @@ export async function speichereSatz(session: Omit<Session, 'ende'>, satz: Omit<S
 export async function beendeSession(id: string, ende: number): Promise<void> {
   await db.sessions.update(id, { ende })
 }
+
+/** Ändert Gewicht und Wiederholungen eines gespeicherten Satzes. */
+export async function aendereSatz(id: string, werte: Pick<Satz, 'gewichtKg' | 'wiederholungen'>): Promise<void> {
+  await db.sets.update(id, werte)
+}

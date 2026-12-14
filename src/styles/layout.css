@@ -51,6 +51,10 @@
   padding: calc(var(--sp-5) + env(safe-area-inset-top)) calc(var(--sp-5) + env(safe-area-inset-right))
     calc(var(--sp-5) + env(safe-area-inset-bottom)) calc(var(--sp-5) + env(safe-area-inset-left));
 }
+.lauf__kopf {
+  display: flex;
+  justify-content: space-between;
+}
 .lauf__knoepfe {
   margin-top: auto;
   display: grid;
