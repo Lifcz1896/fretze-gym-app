@@ -14,7 +14,7 @@ export function UebungDetail({ id, onZurueck }: Props) {
         </Button>
         {u ? (
           <>
-            <p className="label">{u.gruppe}</p>
+            <p className="label">{u.geraet ? `${u.gruppe} · ${u.geraet}` : u.gruppe}</p>
             <h1 className="title">{u.name}</h1>
             <h2 className="label screen__abstand">So geht's</h2>
             <ol className="schritte">

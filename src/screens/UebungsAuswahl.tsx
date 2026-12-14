@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
 import { AuswahlZeile } from '../components/AuswahlZeile'
 import { Button } from '../components/Button'
+import { FilterKnoepfe } from '../components/FilterKnoepfe'
 import { Hinweis } from '../components/Hinweis'
-import { katalog, nachGruppe } from '../data/catalog'
+import { katalog, MUSKELGRUPPEN, nachGruppe } from '../data/catalog'
 import type { Art } from '../data/types'
 import { UebungDetail } from './UebungDetail'
 
 type Props = {
-  art: Exclude<Art, 'classic'>
+  art: Art
   onZurueck: () => void
   onWeiter: (uebungIds: string[]) => void
 }
@@ -15,7 +16,8 @@ type Props = {
 /** Schritt 1: Übungen wählen. Die Reihenfolge des Antippens ist die Reihenfolge im Workout. */
 export function UebungsAuswahl({ art, onZurueck, onWeiter }: Props) {
   const liste = useMemo(() => katalog(art), [art])
-  const gruppen = useMemo(() => nachGruppe(liste), [liste])
+  const [filter, setFilter] = useState('Alle')
+  const gruppen = useMemo(() => nachGruppe(filter === 'Alle' ? liste : liste.filter((u) => u.gruppe === filter)), [liste, filter])
   const [gewaehlt, setGewaehlt] = useState<string[]>([])
   const [detail, setDetail] = useState<string | null>(null)
   const platzhalter = liste.some((u) => u.platzhalter)
@@ -31,9 +33,12 @@ export function UebungsAuswahl({ art, onZurueck, onWeiter }: Props) {
         </Button>
         <h1 className="title">Übungen wählen</h1>
         {platzhalter && <Hinweis>Platzhalter-Übungen. Die echte Liste folgt.</Hinweis>}
+        {art === 'classic' && (
+          <FilterKnoepfe label="Muskelgruppe" optionen={['Alle', ...MUSKELGRUPPEN]} wert={filter} onWechsel={setFilter} />
+        )}
         {gruppen.map(([gruppe, uebungen]) => (
           <div key={gruppe} className="gruppe">
-            <h2 className="label gruppe__titel">{gruppe}</h2>
+            {filter === 'Alle' && <h2 className="label gruppe__titel">{gruppe}</h2>}
             {uebungen.map((u) => {
               const i = gewaehlt.indexOf(u.id)
               return <AuswahlZeile key={u.id} name={u.name} nummer={i < 0 ? null : i + 1} onTippen={() => umschalten(u.id)} onInfo={() => setDetail(u.id)} />

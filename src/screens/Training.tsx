@@ -43,16 +43,33 @@ export function Training() {
   )
   const abbrechen = useCallback(() => setAnsicht({ typ: 'start' }), [])
 
+  if (ansicht.typ === 'auswahl') {
+    return (
+      <UebungsAuswahl
+        art={art}
+        onZurueck={() => setAnsicht({ typ: 'start' })}
+        onWeiter={(uebungIds) => setAnsicht({ typ: 'uebersicht', uebungIds })}
+      />
+    )
+  }
+
+  if (art === 'classic' && ansicht.typ === 'uebersicht') {
+    // Übersicht und Training für Classic folgen in 4b und 4c.
+    return (
+      <div className="vollbild">
+        <section className="screen">
+          <Button variante="text" className="zurueck" onClick={() => setAnsicht({ typ: 'auswahl' })}>
+            Zurück
+          </Button>
+          <h1 className="title">Übersicht</h1>
+          <p className="leer">{ansicht.uebungIds.length} Übungen gewählt. Die Übersicht folgt in Schritt 4b.</p>
+        </section>
+      </div>
+    )
+  }
+
   if (art !== 'classic') {
     switch (ansicht.typ) {
-      case 'auswahl':
-        return (
-          <UebungsAuswahl
-            art={art}
-            onZurueck={() => setAnsicht({ typ: 'start' })}
-            onWeiter={(uebungIds) => setAnsicht({ typ: 'uebersicht', uebungIds })}
-          />
-        )
       case 'uebersicht':
         return (
           <WorkoutUebersicht
@@ -95,30 +112,24 @@ export function Training() {
     <section className="screen screen--fuellen">
       <h1 className="title">Training</h1>
       <SegmentTabs label="Trainingsart" optionen={ARTEN} wert={art} onWechsel={setArt} />
-      {art === 'classic' ? (
-        <p className="leer">Workout Classic kommt in Phase 4.</p>
+      <h2 className="label screen__abstand">Favoriten</h2>
+      {favoriten.length === 0 ? (
+        <p className="leer leer--klein">Noch keine Favoriten.</p>
       ) : (
-        <>
-          <h2 className="label screen__abstand">Favoriten</h2>
-          {favoriten.length === 0 ? (
-            <p className="leer leer--klein">Noch keine Favoriten.</p>
-          ) : (
-            <div className="liste">
-              {favoriten.map((w) => (
-                <Zeile
-                  key={w.id}
-                  titel={w.name}
-                  info={`${w.uebungen.length} Übungen`}
-                  onTippen={() => setAnsicht({ typ: 'uebersicht', uebungIds: w.uebungen.map((u) => u.uebungId), favorit: w })}
-                />
-              ))}
-            </div>
-          )}
-          <Button className="screen__aktion" onClick={() => setAnsicht({ typ: 'auswahl' })}>
-            Neues Workout
-          </Button>
-        </>
+        <div className="liste">
+          {favoriten.map((w) => (
+            <Zeile
+              key={w.id}
+              titel={w.name}
+              info={`${w.uebungen.length} Übungen`}
+              onTippen={() => setAnsicht({ typ: 'uebersicht', uebungIds: w.uebungen.map((u) => u.uebungId), favorit: w })}
+            />
+          ))}
+        </div>
       )}
+      <Button className="screen__aktion" onClick={() => setAnsicht({ typ: 'auswahl' })}>
+        Neues Workout
+      </Button>
     </section>
   )
 }
