@@ -1,3 +1,4 @@
+import { GrosserTitel } from '../components/GrosserTitel'
 import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { Hinweis } from '../components/Hinweis'
@@ -17,7 +18,7 @@ export function Timer({ onStart }: Props) {
 
   return (
     <section className="screen">
-      <h1 className="title">Timer</h1>
+      <GrosserTitel titel="Timer" />
       <div className="liste">
         <Zahlenwaehler label="Belastung" wert={e.belastung} min={5} max={600} schritt={5} format={mmss} onWechsel={set('belastung')} />
         <Zahlenwaehler label="Pause" wert={e.pause} min={0} max={300} schritt={5} format={mmss} onWechsel={set('pause')} />

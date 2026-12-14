@@ -1,3 +1,4 @@
+import { GrosserTitel } from '../components/GrosserTitel'
 import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Hinweis } from '../components/Hinweis'
@@ -73,10 +74,7 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, vorlage, onZurueck,
   return (
     <div className="vollbild">
       <section className="screen">
-        <Button variante="text" className="zurueck" onClick={onZurueck}>
-          Zurück
-        </Button>
-        <h1 className="title">{gespeichert?.name ?? vorlage?.name ?? 'Übersicht'}</h1>
+        <GrosserTitel titel={gespeichert?.name ?? vorlage?.name ?? 'Übersicht'} onZurueck={onZurueck} />
         {vorlage && !gespeichert && <p className="letztes__info">{vorlage.ziel}</p>}
 
         <h2 className="label">Reihenfolge</h2>

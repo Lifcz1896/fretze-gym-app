@@ -1,4 +1,4 @@
-import { Button } from '../components/Button'
+import { GrosserTitel } from '../components/GrosserTitel'
 import { uebung } from '../data/catalog'
 import { Figur } from '../components/figur/Figur'
 
@@ -10,13 +10,13 @@ export function UebungDetail({ id, onZurueck }: Props) {
   return (
     <div className="vollbild vollbild--oben">
       <section className="screen">
-        <Button variante="text" className="zurueck" onClick={onZurueck}>
-          Zurück
-        </Button>
+        <GrosserTitel
+          titel={u?.name ?? 'Übung'}
+          oberzeile={u ? (u.geraet ? `${u.gruppe} · ${u.geraet}` : u.gruppe) : undefined}
+          onZurueck={onZurueck}
+        />
         {u ? (
           <>
-            <p className="label">{u.geraet ? `${u.gruppe} · ${u.geraet}` : u.gruppe}</p>
-            <h1 className="title">{u.name}</h1>
             <Figur id={u.id} />
             <h2 className="label screen__abstand">So geht's</h2>
             <ol className="schritte">

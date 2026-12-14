@@ -35,6 +35,11 @@ body {
   line-height: 1.1;
   margin: 0 0 var(--sp-2);
 }
+.title--gross {
+  font-size: var(--fs-title-gross);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
 
 .label {
   font-size: var(--fs-label);

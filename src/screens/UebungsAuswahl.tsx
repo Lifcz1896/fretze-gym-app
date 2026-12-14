@@ -1,3 +1,4 @@
+import { GrosserTitel } from '../components/GrosserTitel'
 import { useMemo, useState } from 'react'
 import { AuswahlZeile } from '../components/AuswahlZeile'
 import { Button } from '../components/Button'
@@ -41,10 +42,7 @@ export function UebungsAuswahl({ art, start = [], onZurueck, onWeiter }: Props) 
   return (
     <div className="vollbild">
       <section className="screen">
-        <Button variante="text" className="zurueck" onClick={onZurueck}>
-          Zurück
-        </Button>
-        <h1 className="title">Übungen wählen</h1>
+        <GrosserTitel titel="Übungen wählen" onZurueck={onZurueck} />
         {platzhalter && <Hinweis>Platzhalter-Übungen. Die echte Liste folgt.</Hinweis>}
         <TextField label="Suchen" type="search" value={suche} autoComplete="off" enterKeyHint="search" onChange={(e) => setSuche(e.target.value)} />
         {art === 'classic' && (

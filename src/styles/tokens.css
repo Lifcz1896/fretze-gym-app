@@ -16,6 +16,7 @@
   --c-kreide-knopf: #f1f1ee; /* runde Knöpfe, Segment-Schalter */
   --c-kreide-aktiv: #ecece8; /* aktuelle Zeile */
   --c-kreide-druck: #e9e9e6; /* Zeile beim Antippen */
+  --c-glas: rgba(255, 255, 255, 0.88); /* Kopf- und Tab-Leiste, mit Unschärfe */
 
   /* Bewegung */
   --ease-feder: cubic-bezier(0.34, 1.56, 0.64, 1); /* federt leicht nach */
@@ -23,6 +24,8 @@
   --dauer-druck: 0.08s;
   --dauer-feder: 0.45s;
   --dauer-kurz: 0.25s;
+  --dauer-pop: 0.5s;
+  --pop-start: 0.8; /* Icon ploppt von dieser Grösse auf */
   --druck-gross: 0.97; /* breite Buttons */
   --druck-klein: 0.94; /* kleine Knöpfe */
 
@@ -66,6 +69,8 @@
   /* Schriftgrössen */
   --fs-timer: clamp(112px, 36vw, 168px);
   --fs-title: 30px;
+  --fs-title-gross: 40px; /* grosser Seitentitel */
+  --fs-kopf: 22px; /* Titel in der Kopfleiste */
   --fs-name: 26px;
   --fs-row: 22px;
   --fs-input: 32px;
@@ -97,6 +102,11 @@
   --button-h: 56px;
   --zeile-h: 62px;
   --bar-h: 6px;
+  --kopf-h: 52px; /* Kopfleiste ohne Notch */
+  --zurueck-d: var(--touch-min);
+  --tab-marke-b: 56px;
+  --tab-marke-h: 32px;
+  --blur: 18px;
 
   color-scheme: light;
 }
@@ -115,6 +125,7 @@
   --c-kreide-knopf: #232c4a;
   --c-kreide-aktiv: #2a3352;
   --c-kreide-druck: #2f3958;
+  --c-glas: rgba(24, 32, 58, 0.88);
 
   --c-work-bar: #f0a840;
   --c-rest-bar: #8fa6d6;

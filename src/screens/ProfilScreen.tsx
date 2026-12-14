@@ -1,3 +1,4 @@
+import { GrosserTitel } from '../components/GrosserTitel'
 import { useRef, useState } from 'react'
 import { Hinweis } from '../components/Hinweis'
 import { backupFaellig, BACKUP_TAGE, exportieren, importieren, letztesBackup } from '../data/backup'
@@ -54,8 +55,7 @@ export function ProfilScreen({ profil }: { profil: Profil }) {
   const ue = useLive(ladeUebersicht)
   return (
     <section className="screen">
-      <p className="label">Profil</p>
-      <h1 className="title">{profil.name}</h1>
+      <GrosserTitel titel={profil.name} oberzeile="Profil" />
 
       <h2 className="label screen__abstand">Letztes Training</h2>
       {ue?.letztes ? (

@@ -1,3 +1,4 @@
+import { GrosserTitel } from '../components/GrosserTitel'
 import { useCallback, useState } from 'react'
 import { Button } from '../components/Button'
 import { SegmentTabs } from '../components/SegmentTabs'
@@ -125,7 +126,7 @@ export function Training() {
 
   return (
     <section className="screen screen--fuellen">
-      <h1 className="title">Training</h1>
+      <GrosserTitel titel="Training" />
       <SegmentTabs label="Trainingsart" optionen={ARTEN} wert={art} onWechsel={setArt} />
       {art === 'mobility' && (
         <>
