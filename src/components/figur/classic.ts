@@ -231,10 +231,8 @@ export const unterSmith = (): Animation => {
   return { inHand: 'scheibe', smith: true, posen: [p([46, 68]), p([46, 49])] }
 }
 
-export const kniebeugeSmith: [Pose, Pose] = [
-  stehen(56, { haende: beide([58, 16]), ellbogen: ['unten', 'unten'] }),
-  hocke(58, { haende: beide([55, 44]), ellbogen: ['unten', 'unten'] }),
-]
+const NACKEN = { armKurz: [0.45, 0.45] as [number, number] }
+export const kniebeugeSmith: [Pose, Pose] = [stehen(56, { haende: beide([53, 15]), ...NACKEN }), hocke(58, { haende: beide([54, 43]), ...NACKEN })]
 
 export const CLASSIC_ANIM: Record<string, Animation> = {
   // Brust
@@ -266,7 +264,7 @@ export const CLASSIC_ANIM: Record<string, Animation> = {
     formen: BANK,
     inHand: 'kurzhantel',
     beide: true,
-    posen: [aufBank({ haende: beide([43, 34]), ellbogen: ['oben', 'oben'] }), aufBank({ haende: beide([38, 58]), ellbogen: ['hinten', 'hinten'] })],
+    posen: [aufBank({ haende: beide([43, 34]), ellbogen: ['oben', 'oben'] }), aufBank({ haende: beide([44, 70]), armKurz: [0.4, 0.4] })],
   },
   'cla-kurzhantel-pullover': {
     formen: BANK,
@@ -283,8 +281,8 @@ export const CLASSIC_ANIM: Record<string, Animation> = {
           [70, BODEN],
           [48, BODEN],
         ],
-        haende: beide([54, 18]),
-        ellbogen: ['unten', 'unten'],
+        haende: beide([62, 25]),
+        armKurz: [0.4, 0.4],
       }),
       stehen(58, {
         rumpf: gerade(168),
@@ -389,12 +387,12 @@ export const CLASSIC_ANIM: Record<string, Animation> = {
     matte: true,
     inHand: 'kurzhantel',
     beide: true,
-    posen: [stehenKH(56), stehen(56, { haende: beide([70, 22]), ellbogen: ['unten', 'unten'] })],
+    posen: [stehenKH(56), stehen(56, { haende: beide([58, 20]), armKurz: [0.25, 0.25] })],
   },
   'cla-seitheben-am-kabel': {
     kabel: { von: [28, 86] },
     inHand: 'griff',
-    posen: [stehen(56, { haende: beide([58, 46]) }), stehen(56, { haende: beide([70, 22]), ellbogen: ['unten', 'unten'] })],
+    posen: [stehen(56, { haende: beide([58, 46]) }), stehen(56, { haende: beide([58, 20]), armKurz: [0.25, 0.25] })],
   },
   'cla-frontheben-mit-kurzhanteln': {
     matte: true,
@@ -446,8 +444,8 @@ export const CLASSIC_ANIM: Record<string, Animation> = {
           [38, BODEN],
         ],
         knie: ['vorne', 'vorne'],
-        haende: beide([66, 40]),
-        ellbogen: ['oben', 'oben'],
+        haende: beide([69, 38]),
+        armKurz: [0.3, 0.3],
       },
     ],
   },
@@ -492,10 +490,10 @@ export const CLASSIC_ANIM: Record<string, Animation> = {
     matte: true,
     inHand: 'kettlebell',
     posen: [
-      stehen(56, { haende: beide([66, 4]), ellbogen: ['unten', 'unten'] }),
-      stehen(56, { haende: beide([58, -6]), ellbogen: ['vorne', 'vorne'] }),
-      stehen(56, { haende: beide([46, 2]), ellbogen: ['oben', 'oben'] }),
-      stehen(56, { haende: beide([60, -4]), ellbogen: ['vorne', 'vorne'] }),
+      stehen(56, { haende: beide([64, 6]), armKurz: [0.6, 0.6] }),
+      stehen(56, { haende: beide([58, -4]), armKurz: [0.6, 0.6] }),
+      stehen(56, { haende: beide([48, 4]), armKurz: [0.6, 0.6] }),
+      stehen(56, { haende: beide([56, -4]), armKurz: [0.6, 0.6] }),
     ],
   },
 
@@ -640,7 +638,7 @@ export const CLASSIC_ANIM: Record<string, Animation> = {
     inHand: 'scheibe',
     smith: true,
     dauer: 2.6,
-    posen: [stehen(56, { haende: beide([58, 16]), ellbogen: ['unten', 'unten'] }), ausfall(56, { haende: beide([50, 36]), ellbogen: ['unten', 'unten'] })],
+    posen: [stehen(56, { haende: beide([53, 15]), ...NACKEN }), ausfall(56, { haende: beide([45, 35]), ...NACKEN })],
   },
   'cla-kettlebell-goblet-ausfallschritt': {
     matte: true,
@@ -702,16 +700,16 @@ export const CLASSIC_ANIM: Record<string, Animation> = {
     inHand: 'scheibe',
     smith: true,
     posen: [
-      stehen(56, { haende: beide([58, 16]), ellbogen: ['unten', 'unten'] }),
+      stehen(56, { haende: beide([53, 15]), ...NACKEN }),
       stehen(56, {
+        ...NACKEN,
         huefte: [56, 42],
         fuesse: [
           [58, 86],
           [55, 86],
         ],
         zehen: [40, 40],
-        haende: beide([58, 12]),
-        ellbogen: ['unten', 'unten'],
+        haende: beide([53, 11]),
       }),
     ],
   },
@@ -900,7 +898,7 @@ export const CLASSIC_ANIM: Record<string, Animation> = {
     inHand: 'griff',
     posen: [
       knien(52, { rumpf: gerade(165), haende: beide([62, 14]), ellbogen: ['unten', 'unten'] }),
-      knien(52, { rumpf: [120, 70], kopf: 60, haende: beide([76, 54]), ellbogen: ['unten', 'unten'] }),
+      knien(52, { rumpf: [135, 115], kopf: 105, haende: beide([80, 46]) }),
     ],
   },
   'cla-pallof-press': {

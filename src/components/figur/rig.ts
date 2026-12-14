@@ -13,8 +13,11 @@ export type Pose = {
   zehen?: [number, number] // Fusswinkel, 90 = flach nach vorne
   haende: [P, P] // nah, fern
   knie?: [Beugung, Beugung] // nicht mehr verwendet: Knie beugt sich immer anatomisch
-  ellbogen?: [Beugung, Beugung]
+  ellbogen?: [Beugung, Beugung] // nicht mehr verwendet: Ellbogen beugt sich immer anatomisch
   hoch?: number // Schultern hochziehen (Shrugs), in Einheiten
+  // Seitlich abgespreizt: von der Seite gesehen wirkt der Arm/das Bein kürzer (1 = ganz in der Bildebene)
+  armKurz?: [number, number]
+  beinKurz?: [number, number]
 }
 
 export type Teil = 'kurzhantel' | 'kettlebell' | 'scheibe' | 'griff' | 'rolle' | 'platte' | 'polster'
@@ -59,21 +62,25 @@ function gelenke(a: P, z: P, l1: number, l2: number): [P, P] {
   ]
 }
 
-/** Mittleres Gelenk zwischen a und Ziel z, Bogen in Richtung `beugung`. */
-function gelenk(a: P, z: P, l1: number, l2: number, beugung: Beugung): P {
-  const [k1, k2] = gelenke(a, z, l1, l2)
-  const besser = { vorne: (p: P) => p[0], hinten: (p: P) => -p[0], oben: (p: P) => -p[1], unten: (p: P) => p[1] }[beugung]
-  return besser(k1) >= besser(k2) ? k1 : k2
-}
-
 /** Knie: immer auf der Vorderseite des Beins (anatomisch), egal wie das Bein liegt.
  *  Vorderseite = Beinrichtung um 90 Grad gedreht (stehend: nach vorne). */
-function knieGelenk(h: P, k: P): P {
+function knieGelenk(h: P, k: P, f = 1): P {
   const d: P = [k[0] - h[0], k[1] - h[1]]
   const l = Math.hypot(d[0], d[1]) || 1
   const vorne: P = [d[1] / l, -d[0] / l]
-  const [a, b] = gelenke(h, k, L.oberschenkel, L.unterschenkel)
+  const [a, b] = gelenke(h, k, L.oberschenkel * f, L.unterschenkel * f)
   const wert = (q: P) => (q[0] - h[0]) * vorne[0] + (q[1] - h[1]) * vorne[1]
+  return wert(a) >= wert(b) ? a : b
+}
+
+/** Ellbogen: immer auf der Rückseite des Arms (Unterarm klappt Richtung Bizeps).
+ *  Arm hängend: Ellbogen hinten. Arm über dem Kopf: Ellbogen vorne. */
+function ellbogenGelenk(s: P, h: P, k = 1): P {
+  const d: P = [h[0] - s[0], h[1] - s[1]]
+  const l = Math.hypot(d[0], d[1]) || 1
+  const hinten: P = [-d[1] / l, d[0] / l]
+  const [a, b] = gelenke(s, h, L.oberarm * k, L.unterarm * k)
+  const wert = (q: P) => (q[0] - s[0]) * hinten[0] + (q[1] - s[1]) * hinten[1]
   return wert(a) >= wert(b) ? a : b
 }
 
@@ -96,13 +103,15 @@ export function skelett(p: Pose): Skelett {
   const schulter = schritt(mitte, p.rumpf[1], L.rumpfO + (p.hoch ?? 0))
   const kopf = schritt(schulter, p.kopf ?? p.rumpf[1], L.hals)
   const bein = (i: 0 | 1): P[] => {
-    const knoechel = erreichbar(p.huefte, p.fuesse[i], L.oberschenkel + L.unterschenkel - 0.01)
-    const knie = knieGelenk(p.huefte, knoechel)
+    const f = p.beinKurz?.[i] ?? 1
+    const knoechel = erreichbar(p.huefte, p.fuesse[i], (L.oberschenkel + L.unterschenkel) * f - 0.01)
+    const knie = knieGelenk(p.huefte, knoechel, f)
     return [p.huefte, knie, knoechel, schritt(knoechel, p.zehen?.[i] ?? 90, L.fuss)]
   }
   const arm = (i: 0 | 1): P[] => {
-    const hand = erreichbar(schulter, p.haende[i], L.oberarm + L.unterarm - 0.01)
-    const ellbogen = gelenk(schulter, hand, L.oberarm, L.unterarm, p.ellbogen?.[i] ?? 'hinten')
+    const k = p.armKurz?.[i] ?? 1
+    const hand = erreichbar(schulter, p.haende[i], (L.oberarm + L.unterarm) * k - 0.01)
+    const ellbogen = ellbogenGelenk(schulter, hand, k)
     return [schulter, ellbogen, hand]
   }
   return { rumpf: [p.huefte, mitte, schulter], kopf, beine: [bein(0), bein(1)], arme: [arm(0), arm(1)] }
@@ -123,6 +132,8 @@ export function zwischen(a: Pose, b: Pose, t: number): Pose {
     knie: a.knie,
     ellbogen: a.ellbogen,
     hoch: mix(a.hoch ?? 0, b.hoch ?? 0, t),
+    armKurz: [mix(a.armKurz?.[0] ?? 1, b.armKurz?.[0] ?? 1, t), mix(a.armKurz?.[1] ?? 1, b.armKurz?.[1] ?? 1, t)],
+    beinKurz: [mix(a.beinKurz?.[0] ?? 1, b.beinKurz?.[0] ?? 1, t), mix(a.beinKurz?.[1] ?? 1, b.beinKurz?.[1] ?? 1, t)],
   }
 }
 

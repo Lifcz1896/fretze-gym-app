@@ -36,8 +36,8 @@ export const MOBILITY_ANIM: Record<string, Animation> = {
     matte: true,
     dauer: 4,
     posen: [
-      bodensitz(54, { fuesse: [[76, 88], [14, 89]], zehen: [90, 270], knie: ['oben', 'oben'], haende: beide([46, 91]) }),
-      bodensitz(54, { rumpf: gerade(150), fuesse: [[76, 88], [14, 89]], zehen: [90, 270], knie: ['oben', 'oben'], haende: beide([74, 91]) }),
+      bodensitz(54, { fuesse: [[76, 88], [28, 89]], beinKurz: [1, 0.62], zehen: [90, 270], haende: beide([46, 91]) }),
+      bodensitz(54, { rumpf: gerade(150), fuesse: [[76, 88], [28, 89]], beinKurz: [1, 0.62], zehen: [90, 270], haende: beide([74, 91]) }),
     ],
   },
   'mob-taubenhaltung': halten(
@@ -53,8 +53,8 @@ export const MOBILITY_ANIM: Record<string, Animation> = {
     dauer: 3,
     posen: [
       vier(46),
-      vier(46, { fuesse: [[40, 66], [24, 88]], zehen: [270, 270], knie: ['unten', 'unten'] }),
-      vier(46, { fuesse: [[56, 70], [24, 88]], knie: ['vorne', 'unten'] }),
+      vier(46, { fuesse: [[34, 72], [24, 88]], beinKurz: [0.6, 1] }),
+      vier(46, { fuesse: [[52, 78], [24, 88]], beinKurz: [0.7, 1], zehen: [200, 270] }),
     ],
   },
   'mob-froschdehnung': {
@@ -85,13 +85,13 @@ export const MOBILITY_ANIM: Record<string, Animation> = {
   },
 
   // Schultern
-  'mob-armkreisen': { matte: true, dauer: 2.4, posen: kreis(56, 6, 20, [57, 22]) },
+  'mob-armkreisen': { matte: true, dauer: 2.4, posen: kreis(56, 6, 28.5, [56, 18.1]) },
   'mob-wandengel': {
     formen: [wand(40)],
     dauer: 3,
     posen: [
-      stehen(52, { haende: beide([54, 6]), ellbogen: ['hinten', 'hinten'] }),
-      stehen(52, { haende: beide([53, -10]) }),
+      stehen(52, { haende: beide([52, 4], 0), armKurz: [0.6, 0.6] }),
+      stehen(52, { haende: beide([52, -10], 0) }),
     ],
   },
   'mob-brustdehnung-am-tuerrahmen': halten(
@@ -110,16 +110,16 @@ export const MOBILITY_ANIM: Record<string, Animation> = {
     stehen(56, { haende: [[51, 6], [63, -1]], ellbogen: ['oben', 'oben'] }),
   ),
   'mob-querdehnung-schulter': halten(
-    stehen(56, { haende: [[72, 24], [64, 24]], ellbogen: ['unten', 'unten'] }),
-    stehen(56, { haende: [[70, 24], [62, 24]], ellbogen: ['unten', 'unten'] }),
+    stehen(56, { haende: [[70, 22], [62, 30]], armKurz: [0.6, 1] }),
+    stehen(56, { haende: [[69, 22], [62, 29]], armKurz: [0.58, 1] }),
   ),
   'mob-y-t-w-liegend': {
     matte: true,
     dauer: 4,
     posen: [
       bauch(54, { rumpf: [92, 96], haende: beide([108, 76]) }),
-      bauch(54, { rumpf: [92, 96], haende: beide([84, 72]) }),
-      bauch(54, { rumpf: [92, 96], haende: beide([72, 78]), ellbogen: ['oben', 'oben'] }),
+      bauch(54, { rumpf: [92, 96], haende: beide([84, 76]), armKurz: [0.25, 0.25] }),
+      bauch(54, { rumpf: [92, 96], haende: beide([76, 76]), armKurz: [0.6, 0.6] }),
     ],
   },
   'mob-haengen-an-der-stange': { formen: reck(), halten: true, dauer: 5, posen: [haengen(), haengen({ huefte: [59, 65] })] },

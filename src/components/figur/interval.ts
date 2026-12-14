@@ -24,6 +24,7 @@ const burpee: Pose[] = [
 const crunchFuesse = { fuesse: [[80, BODEN], [78, BODEN]] as [[number, number], [number, number]], zehen: [90, 90] as [number, number] }
 
 export const INTERVAL_ANIM: Record<string, Animation> = {
+  'int-bulgarian-split-squat-ohne-gewicht': { ...CLASSIC_ANIM['cla-bulgarian-split-squat'], inHand: undefined, beide: false },
   'int-russian-twists': { ...CLASSIC_ANIM['cla-russian-twist-mit-kettlebell'], inHand: 'kurzhantel' },
   'int-burpees': { matte: true, dauer: 3, posen: burpee },
   'int-sprawls': { matte: true, dauer: 2.6, posen: [stehen(56, { haende: beide([60, 46]) }), hocke(58, { haende: beide([72, BODEN + 1]) }), stuetzUnten({ huefte: [63.8, 84], rumpf: [92, 98] }), hocke(58, { haende: beide([72, BODEN + 1]) })] },
@@ -49,10 +50,16 @@ export const INTERVAL_ANIM: Record<string, Animation> = {
       hocke(58, { haende: beide([72, 88]), ellbogen: ['hinten', 'hinten'] }),
     ],
   },
+  // Arme und Beine gehen seitlich: von der Seite gesehen wirken sie in der Waagrechten kurz
   'int-hampelmann': {
     matte: true,
-    dauer: 1.2,
-    posen: [stehen(56, { haende: beide([58, 46]) }), sprung(56, { haende: beide([58, -10]), fuesse: [[62, 82], [50, 82]] })],
+    dauer: 1.4,
+    posen: [
+      stehen(56, { haende: beide([58, 46]) }),
+      sprung(56, { huefte: [56, 40], haende: beide([57, 20]), armKurz: [0.12, 0.12], fuesse: [[57, 84], [55, 84]], beinKurz: [0.95, 0.95] }),
+      stehen(56, { haende: beide([57, -10]), beinKurz: [0.93, 0.93], huefte: [56, 49] }),
+      sprung(56, { huefte: [56, 40], haende: beide([57, 20]), armKurz: [0.12, 0.12], fuesse: [[57, 84], [55, 84]], beinKurz: [0.95, 0.95] }),
+    ],
   },
   'int-mountain-climbers': {
     matte: true,
@@ -200,16 +207,14 @@ export const INTERVAL_ANIM: Record<string, Animation> = {
     posen: [
       stehen(56),
       {
-        huefte: [46, 66],
-        rumpf: [158, 160],
+        huefte: [50, 66],
+        rumpf: [160, 162],
         fuesse: [
-          [82, BODEN],
-          [54, BODEN],
+          [60, BODEN],
+          [56, BODEN],
         ],
-        zehen: [130, 90],
-        knie: ['oben', 'vorne'],
-        haende: beide([74, 50]),
-        ellbogen: ['unten', 'unten'],
+        beinKurz: [0.62, 1],
+        haende: beide([72, 50]),
       },
     ],
   },
@@ -284,7 +289,7 @@ export const INTERVAL_ANIM: Record<string, Animation> = {
   },
   'int-superman': {
     matte: true,
-    posen: [bauch(56, { haende: beide([110, 89]) }), bauch(56, { rumpf: [96, 104], kopf: 110, fuesse: [[14, 78], [14, 78]], haende: beide([108, 72]) })],
+    posen: [bauch(56, { haende: beide([116, 89]) }), bauch(56, { rumpf: [96, 104], kopf: 110, fuesse: [[14, 78], [14, 78]], haende: beide([114, 72]) })],
   },
   'int-plank-schulterklopfen': {
     matte: true,
@@ -302,7 +307,6 @@ export const INTERVAL_GLEICH: Record<string, string> = {
   'int-step-ups': 'cla-step-ups-auf-die-bank',
   'int-glute-bridge': 'cla-glute-bridge',
   'int-goblet-squat-mit-kettlebell': 'cla-goblet-squat',
-  'int-bulgarian-split-squat-ohne-gewicht': 'cla-bulgarian-split-squat',
   'int-kettlebell-goblet-ausfallschritte': 'cla-kettlebell-goblet-ausfallschritt',
   'int-liegestuetze': 'cla-liegestuetz',
   'int-trizeps-dips': 'cla-bankdips',
