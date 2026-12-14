@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Kennzahl } from '../components/Kennzahl'
+import { BalkenDiagramm } from '../components/diagramm/BalkenDiagramm'
+import { FlaechenDiagramm } from '../components/diagramm/FlaechenDiagramm'
 import { MonatsKalender } from '../components/MonatsKalender'
 import { satzText } from '../components/SatzListe'
 import { uebung } from '../data/catalog'
 import { trainingsAmTag, trainingsTage, type TagesTraining } from '../data/kalender'
 import { SegmentTabs } from '../components/SegmentTabs'
 import { setzeDarstellung } from '../data/profil'
-import { ladeUebersicht } from '../data/statistik'
+import { kalenderwoche, kraftverlauf, ladeUebersicht, ladeWochen, trainierteUebungen } from '../data/statistik'
 import type { Art, Darstellung, Profil, Satz, Session } from '../data/types'
 import { useLive } from '../data/useLive'
 
@@ -67,12 +69,14 @@ export function ProfilScreen({ profil }: { profil: Profil }) {
         <Kennzahl label="Bewegt" wert={ue ? kg(ue.bewegtKg) : '–'} einheit="kg" />
       </div>
 
+      <Statistiken />
+
       <h2 className="label screen__abstand">Kalender</h2>
       <Kalender />
 
       <h2 className="label screen__abstand">Darstellung</h2>
       <SegmentTabs label="Darstellung" optionen={DARSTELLUNGEN} wert={profil.darstellung} onWechsel={(d) => void setzeDarstellung(d)} />
-      <p className="leer leer--klein">Statistiken, Körpergewicht und Backup folgen.</p>
+      <p className="leer leer--klein">Körpergewicht und Backup folgen.</p>
     </section>
   )
 }
@@ -126,5 +130,66 @@ function TagEintrag({ session, saetze }: TagesTraining) {
           ))
         : session.uebungIds.length > 0 && <p className="tag__uebung">{session.uebungIds.map((id) => uebung(id)?.name ?? id).join(', ')}</p>}
     </div>
+  )
+}
+
+const kurzDatum = (ms: number) => new Date(ms).toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' })
+
+/** Trainings pro Woche, Serie und Kraftverlauf pro Übung. */
+function Statistiken() {
+  const wochen = useLive(() => ladeWochen(8))
+  const uebungen = useLive(trainierteUebungen) ?? []
+  const [wahl, setWahl] = useState<string | null>(null)
+  const id = wahl ?? uebungen[0] ?? null
+  const verlauf = useLive(() => (id ? kraftverlauf(id) : Promise.resolve([])), [id]) ?? []
+  const kg = uebung(id ?? '')?.koerpergewicht
+
+  return (
+    <>
+      <h2 className="label screen__abstand">Trainings pro Woche</h2>
+      {wochen && (
+        <>
+          <p className="letztes__info">
+            {wochen.serie === 0 ? 'Noch keine Serie.' : `Serie: ${wochen.serie} ${wochen.serie === 1 ? 'Woche' : 'Wochen'} in Folge`}
+          </p>
+          <BalkenDiagramm
+            label="Trainings pro Woche, letzte 8 Wochen"
+            einheit={(n) => `${n} ${n === 1 ? 'Training' : 'Trainings'}`}
+            balken={wochen.wochen.map((w) => ({
+              wert: w.trainings,
+              kurz: String(kalenderwoche(w.start)),
+              lang: `KW ${kalenderwoche(w.start)}, ab ${kurzDatum(w.start)}`,
+            }))}
+          />
+        </>
+      )}
+
+      <h2 className="label screen__abstand">Kraftverlauf</h2>
+      {uebungen.length === 0 ? (
+        <p className="leer leer--klein">Erscheint nach dem ersten Classic-Training.</p>
+      ) : (
+        <>
+          <div className="field">
+            <label className="field__label" htmlFor="kraft-uebung">
+              Übung
+            </label>
+            <select id="kraft-uebung" className="field__input" value={id ?? ''} onChange={(e) => setWahl(e.target.value)}>
+              {uebungen.map((u) => (
+                <option key={u} value={u}>
+                  {uebung(u)?.name ?? u}
+                </option>
+              ))}
+            </select>
+          </div>
+          {verlauf.length > 0 && (
+            <FlaechenDiagramm
+              label="Bestes Gewicht pro Training"
+              xText={kurzDatum}
+              punkte={verlauf.map((v) => ({ x: v.zeit, y: v.kg, text: satzText(v.kg, v.wdh, kg) }))}
+            />
+          )}
+        </>
+      )}
+    </>
   )
 }

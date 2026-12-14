@@ -22,6 +22,13 @@
   --c-round-text: #ffffff;
   --c-round-bar: #18203a;
 
+  /* Diagramme: eine Serie in Tintenfarbe, Fläche blendet zur Grundlinie aus */
+  --chart-line: var(--c-ink);
+  --chart-fill-opacity: 0.3;
+  --chart-grid: var(--c-surface);
+  --chart-stroke: 2px;
+  --chart-h: 168px;
+
   /* Schriften */
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
