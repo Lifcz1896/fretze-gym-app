@@ -55,7 +55,7 @@ export function App() {
   if (lauf) return <TimerLauf konfig={lauf} onFertig={fertig} onAbbruch={abbrechen} />
   if (ende)
     return (
-      <TimerEnde dauerSek={ende.dauerSek} runden={ende.e.runden} uebungen={ende.e.uebungen} onFertig={() => setEnde(null)} />
+      <TimerEnde name="Timer" dauerSek={ende.dauerSek} runden={ende.e.runden} uebungen={ende.e.uebungen} onFertig={() => setEnde(null)} />
     )
 
   return (

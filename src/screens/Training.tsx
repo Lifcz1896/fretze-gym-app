@@ -26,7 +26,7 @@ const ARTEN: { wert: Art; label: string }[] = [
   { wert: 'mobility', label: 'Mobility' },
 ]
 
-type Lauf = { uebungIds: string[]; timer: TimerEinstellung; workoutId?: string }
+type Lauf = { uebungIds: string[]; timer: TimerEinstellung; workoutId?: string; name?: string }
 type Ansicht =
   | { typ: 'start' }
   | { typ: 'auswahl'; uebungIds?: string[] }
@@ -98,7 +98,7 @@ export function Training() {
         onStart={(d) => {
           if (art === 'classic') return setAnsicht({ typ: 'classic', start: d })
           void audioEntsperren() // direkt im Tippen auf „Starten“ (iOS)
-          setAnsicht({ typ: 'lauf', lauf: { uebungIds: d.uebungIds, timer: d.timer!, workoutId: d.workoutId } })
+          setAnsicht({ typ: 'lauf', lauf: { uebungIds: d.uebungIds, timer: d.timer!, workoutId: d.workoutId, name: d.name } })
         }}
       />
     )
@@ -141,6 +141,7 @@ export function Training() {
         return (
           <div className="vollbild">
             <TimerEnde
+              name={ansicht.lauf.name ?? (art === 'mobility' ? 'Mobility' : 'Interval')}
               dauerSek={ansicht.dauerSek}
               runden={ansicht.lauf.timer.runden}
               uebungen={ansicht.lauf.uebungIds.length}

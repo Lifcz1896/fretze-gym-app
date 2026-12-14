@@ -1,19 +1,17 @@
-import { Button } from '../components/Button'
-import { mmss } from '../timer/format'
+import { Feier } from '../components/Feier'
 
-type Props = { dauerSek: number; runden: number; uebungen: number; onFertig: () => void }
+type Props = { name?: string; dauerSek: number; runden: number; uebungen: number; onFertig: () => void }
 
-export function TimerEnde({ dauerSek, runden, uebungen, onFertig }: Props) {
+export function TimerEnde({ name, dauerSek, runden, uebungen, onFertig }: Props) {
   return (
-    <section className="screen screen--voll">
-      <h1 className="title">Geschafft.</h1>
-      <p className="ende__zeit">{mmss(dauerSek)}</p>
-      <p className="label">
-        {runden} {runden === 1 ? 'Runde' : 'Runden'} mit je {uebungen} {uebungen === 1 ? 'Übung' : 'Übungen'}
-      </p>
-      <Button className="screen__aktion" onClick={onFertig}>
-        Fertig
-      </Button>
-    </section>
+    <Feier
+      name={name ?? 'Interval'}
+      zahlen={[
+        { label: 'Dauer', wert: Math.max(1, Math.round(dauerSek / 60)), einheit: 'Min.' },
+        { label: 'Runden', wert: runden },
+        { label: 'Übungen', wert: uebungen },
+      ]}
+      onFertig={onFertig}
+    />
   )
 }

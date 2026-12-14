@@ -12,7 +12,7 @@ import { aendereSatz, beendeSession, letzteSaetze, speichereSatz } from '../data
 import type { Satz } from '../data/types'
 import type { Start } from './WorkoutUebersicht'
 
-export type ClassicErgebnis = { dauerSek: number; saetze: number; bewegtKg: number }
+export type ClassicErgebnis = { sessionId: string; name?: string; dauerSek: number; saetze: number; bewegtKg: number }
 
 type Erfasst = { id: string; gewichtKg: number; wiederholungen: number }
 
@@ -113,6 +113,8 @@ export function ClassicLauf({ start, onFertig, onAbbruch }: Props) {
     const ende = Date.now()
     await beendeSession(session.current.id, ende)
     onFertig({
+      sessionId: session.current.id,
+      name: start.name,
       dauerSek: (ende - session.current.start) / 1000,
       saetze: alle.length,
       bewegtKg: alle.reduce((s, x) => s + x.gewichtKg * x.wiederholungen, 0),

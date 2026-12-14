@@ -33,3 +33,24 @@ export async function beendeSession(id: string, ende: number): Promise<void> {
 export async function aendereSatz(id: string, werte: Pick<Satz, 'gewichtKg' | 'wiederholungen'>): Promise<void> {
   await db.sets.update(id, werte)
 }
+
+export type Rekord = { uebungId: string; kg: number }
+
+/** Grösster Sprung über das bisher beste Gewicht einer Übung in dieser Session (nur wenn es ein früheres gab). */
+export async function neuerRekord(sessionId: string): Promise<Rekord | null> {
+  const heute = await db.sets.where('sessionId').equals(sessionId).toArray()
+  let bester: (Rekord & { plus: number }) | null = null
+  for (const uebungId of new Set(heute.map((s) => s.uebungId))) {
+    const kg = Math.max(...heute.filter((s) => s.uebungId === uebungId).map((s) => s.gewichtKg))
+    const frueher = await db.sets.where('uebungId').equals(uebungId).filter((s) => s.sessionId !== sessionId).toArray()
+    if (frueher.length === 0) continue
+    const alt = Math.max(...frueher.map((s) => s.gewichtKg))
+    if (kg > alt && (!bester || kg - alt > bester.plus)) bester = { uebungId, kg, plus: kg - alt }
+  }
+  return bester && { uebungId: bester.uebungId, kg: bester.kg }
+}
+
+/** Wie viele Trainings es insgesamt gibt (für die Rückseite der Medaille). */
+export async function anzahlTrainings(): Promise<number> {
+  return db.sessions.count()
+}

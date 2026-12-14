@@ -1408,3 +1408,306 @@
   font-size: var(--fs-body);
   cursor: pointer;
 }
+
+/* Feier am Workout-Ende */
+.feier {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: env(safe-area-inset-top) calc(var(--sp-5) + env(safe-area-inset-right)) calc(var(--sp-5) + env(safe-area-inset-bottom))
+    calc(var(--sp-5) + env(safe-area-inset-left));
+  background: var(--feier-bg);
+  color: var(--feier-text);
+  text-align: center;
+}
+.feier__strahlen {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 390px;
+  max-width: 100%;
+  height: 230px;
+  transform: translateX(-50%);
+}
+.feier__strahl {
+  fill: var(--feier-strahl);
+}
+.feier__strahl--hell {
+  fill: var(--feier-strahl-hell);
+}
+.feier__buehne {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  height: calc(var(--medaille-h) + var(--sp-12) * 2);
+  margin-top: var(--sp-12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.feier__glanz {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--feier-glanz) 0%, transparent 65%);
+  animation: glanz 2.6s ease-in-out infinite alternate;
+}
+@keyframes glanz {
+  from {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+.feier__funke {
+  position: absolute;
+  fill: var(--funke);
+  opacity: 0;
+  animation: funkeln 1.8s ease-in-out infinite;
+}
+@keyframes funkeln {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(90deg);
+  }
+}
+.medaille {
+  position: relative;
+  width: var(--medaille-b);
+  height: var(--medaille-h);
+  perspective: 900px;
+}
+.medaille__rein,
+.medaille__schwingen {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+}
+.medaille__rein {
+  animation: medaille-rein var(--dauer-medaille) cubic-bezier(0.12, 0.75, 0.18, 1) both;
+}
+@keyframes medaille-rein {
+  0% {
+    transform: translateY(-120px) scale(0.25) rotateY(-1080deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(6px) scale(1.06) rotateY(-10deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.medaille__schwingen {
+  animation: schwingen var(--dauer-schwingen) var(--dauer-medaille) ease-in-out infinite alternate;
+}
+@keyframes schwingen {
+  from {
+    transform: rotateY(-34deg) rotateX(4deg);
+  }
+  to {
+    transform: rotateY(34deg) rotateX(-3deg);
+  }
+}
+.medaille__schicht,
+.medaille__schein {
+  position: absolute;
+  inset: 0;
+  clip-path: path('M100 2L194 34C194 128 158 194 100 234C42 194 6 128 6 34Z');
+}
+.medaille__schicht {
+  background: var(--gold-c);
+}
+.medaille__schicht--kante {
+  background: var(--gold-kante);
+}
+.medaille__seite {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.medaille__seite svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.medaille__seite--vorne {
+  transform: translateZ(8px);
+}
+.medaille__seite--hinten {
+  transform: translateZ(-8px) rotateY(180deg);
+}
+.gold-a { stop-color: var(--gold-a); }
+.gold-b { stop-color: var(--gold-b); }
+.gold-c { stop-color: var(--gold-c); }
+.gold-d { stop-color: var(--gold-d); }
+.gold-e { stop-color: var(--gold-e); }
+.gold-f { stop-color: var(--gold-f); }
+.medaille__innen {
+  stroke: var(--gold-licht);
+  stroke-opacity: 0.8;
+  stroke-width: 2.5;
+}
+.medaille__rille {
+  fill: none;
+  stroke: var(--gold-rille);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+.medaille__hantel {
+  fill: var(--feier-bg);
+}
+.medaille__licht {
+  fill: none;
+  stroke: var(--feier-strahl);
+  stroke-opacity: 0.7;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.medaille__schrift {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 4px;
+  fill: var(--gold-schrift);
+}
+.medaille__schein {
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.75) 50%, transparent 62%) 0 0 / 300% 100%;
+  mix-blend-mode: soft-light;
+  animation: schein var(--dauer-schwingen) var(--dauer-medaille) ease-in-out infinite alternate;
+}
+@keyframes schein {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.medaille__rueckseite {
+  fill: var(--gold-rueck);
+}
+.medaille__rueckrand {
+  fill: none;
+  stroke: var(--gold-a);
+  stroke-opacity: 0.6;
+  stroke-width: 2;
+}
+.medaille__rueck-titel {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  fill: var(--gold-rueck-schrift);
+}
+.medaille__rueck-datum {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 17px;
+  fill: var(--gold-rueck-schrift);
+}
+.feier__auf {
+  animation: auftritt 0.7s var(--ease-sanft) both;
+}
+.feier__titel {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: calc(var(--fs-title-gross) * 1.05);
+  line-height: 1.05;
+}
+.feier__unter {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-body);
+  color: var(--feier-muted);
+}
+.feier__zahlen {
+  width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-top: var(--bw) solid var(--feier-linie);
+  border-bottom: var(--bw) solid var(--feier-linie);
+}
+.feier__zahl {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-3) 0;
+}
+.feier__zahl + .feier__zahl {
+  border-left: var(--bw) solid var(--feier-linie);
+}
+.feier__zahl-label {
+  font-size: var(--fs-label);
+  color: var(--feier-muted);
+}
+.feier__zahl-wert {
+  font-size: var(--fs-title-gross);
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.feier__zahl-einheit {
+  font-size: var(--fs-body);
+  color: var(--feier-muted);
+  margin-left: var(--sp-1);
+}
+.feier__rekord {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: calc(var(--touch-min) * 0.8);
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-rund);
+  background: var(--feier-linie);
+  font-size: var(--fs-body);
+}
+.feier__rekord svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--gold-b);
+}
+.feier__konfetti {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.feier__knoepfe {
+  margin-top: auto;
+  width: 100%;
+  display: grid;
+  gap: var(--sp-2);
+}
+.feier .btn--text {
+  color: var(--feier-text);
+  width: 100%;
+}
+.feier .btn--primaer {
+  background: var(--feier-text);
+  color: var(--feier-bg);
+}
+.feier :focus-visible {
+  outline-color: var(--feier-text);
+}

@@ -35,6 +35,38 @@
   --druck-gross: 0.97; /* breite Buttons */
   --druck-klein: 0.94; /* kleine Knöpfe */
 
+  /* Feier am Workout-Ende: immer dunkel, in beiden Darstellungen */
+  --feier-bg: #18203a;
+  --feier-text: #ffffff;
+  --feier-muted: #a3a9ba;
+  --feier-linie: #2a3352;
+  --feier-strahl: #4f74b8;
+  --feier-strahl-hell: #8fa6d6;
+  --feier-glanz: rgba(240, 168, 64, 0.42);
+  --funke: #ffd98a;
+  --gold-a: #ffe3a3;
+  --gold-b: #f0a840;
+  --gold-c: #a8650a;
+  --gold-d: #ffe9b8;
+  --gold-e: #f3b65a;
+  --gold-f: #c47e16;
+  --gold-kante: #7a4a05;
+  --gold-licht: #fff1cc;
+  --gold-rille: #8a5607;
+  --gold-schrift: #6b4205;
+  --gold-rueck: #c98a24;
+  --gold-rueck-schrift: #4a2e03;
+  --konfetti-1: #f0a840;
+  --konfetti-2: #ffd98a;
+  --konfetti-3: #8fa6d6;
+  --konfetti-4: #ffffff;
+  --konfetti-5: #a3a9ba;
+  --konfetti-6: #4f74b8;
+  --medaille-b: 200px;
+  --medaille-h: 236px;
+  --dauer-medaille: 2.4s;
+  --dauer-schwingen: 5s;
+
   /* Signalfarben Timer */
   --c-work: #f0a840;
   --c-work-text: #000000;
