@@ -14,13 +14,14 @@ type Props = {
   start?: string[] // bereits gewählte Übungen (z. B. nach Zurück aus der Übersicht)
   onZurueck: () => void
   onWeiter: (uebungIds: string[]) => void
+  aktion?: string // Beschriftung der Hauptaktion, Standard „Workout starten“
 }
 
 /** Kleinbuchstaben, Umlaute vereinfacht: „Rücken“ findet man auch mit „rucken“. */
 const normal = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 /** Schritt 1: Übungen wählen. Die Reihenfolge des Antippens ist die Reihenfolge im Workout. */
-export function UebungsAuswahl({ art, start = [], onZurueck, onWeiter }: Props) {
+export function UebungsAuswahl({ art, start = [], onZurueck, onWeiter, aktion = 'Workout starten' }: Props) {
   const liste = useMemo(() => katalog(art), [art])
   const [filter, setFilter] = useState('Alle')
   const [suche, setSuche] = useState('')
@@ -61,7 +62,7 @@ export function UebungsAuswahl({ art, start = [], onZurueck, onWeiter }: Props) 
       </section>
       <div className="fuss">
         <Button disabled={gewaehlt.length === 0} onClick={() => onWeiter(gewaehlt)}>
-          {gewaehlt.length === 0 ? 'Workout starten' : `Workout starten (${gewaehlt.length})`}
+          {gewaehlt.length === 0 ? aktion : `${aktion} (${gewaehlt.length})`}
         </Button>
       </div>
       {detail && <UebungDetail id={detail} onZurueck={() => setDetail(null)} />}

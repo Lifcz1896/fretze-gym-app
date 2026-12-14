@@ -10,6 +10,8 @@
   --c-muted: #5a5f6e;
   --c-border: #7a7f8d;
   --c-on-ink: #ffffff;
+  --c-loeschen: #c8372d; /* Abfalleimer beim Wischen */
+  --c-on-loeschen: #ffffff;
 
   /* Kreidegrau: Flächen für Gruppen und Bedienelemente */
   --c-kreide: #f4f4f2; /* Gruppen, Karten */
@@ -165,6 +167,8 @@
   --c-muted: #a3a9ba;
   --c-border: #7680a0;
   --c-on-ink: #18203a;
+  --c-loeschen: #e0574c;
+  --c-on-loeschen: #ffffff;
 
   --c-kreide: #1f2844;
   --c-kreide-knopf: #232c4a;

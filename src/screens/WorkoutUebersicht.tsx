@@ -1,5 +1,7 @@
 import { GrosserTitel } from '../components/GrosserTitel'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Plus } from '@phosphor-icons/react/dist/csr/Plus'
+import { UebungsAuswahl } from './UebungsAuswahl'
 import { Button } from '../components/Button'
 import { Hinweis } from '../components/Hinweis'
 import { SortierListe } from '../components/SortierListe'
@@ -42,6 +44,8 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, vorlage, onZurueck,
   const [gespeichert, setGespeichert] = useState<Workout | undefined>(favorit)
   const [frageLoeschen, setFrageLoeschen] = useState(false)
   const [detail, setDetail] = useState<string | null>(null)
+  const [hinzufuegen, setHinzufuegen] = useState(false)
+  const satz = (id: string) => sets[id] ?? STANDARD_SETS
 
   const set = (k: keyof TimerEinstellung) => (w: number) => setTimer((t) => ({ ...t, [k]: w }))
   const dauer = gesamtMs(planen({ ...timer, uebungen: ids.length, countdown: 0 })) / 1000
@@ -49,7 +53,7 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, vorlage, onZurueck,
 
   const alsWorkout = (basis: Workout): Workout => ({
     ...basis,
-    uebungen: ids.map((uebungId) => ({ uebungId, sets: classic ? sets[uebungId] : 0 })),
+    uebungen: ids.map((uebungId) => ({ uebungId, sets: classic ? satz(uebungId) : 0 })),
     timer: classic ? undefined : timer,
   })
 
@@ -59,10 +63,18 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, vorlage, onZurueck,
     setGespeichert(w)
   }
 
+  // Ein geöffneter Favorit speichert jede Änderung sofort (Reihenfolge, Übungen, Sets, Zeiten)
+  const ersterLauf = useRef(true)
+  useEffect(() => {
+    if (ersterLauf.current) return void (ersterLauf.current = false)
+    if (gespeichert) void speichereWorkout(alsWorkout(gespeichert))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids, sets, timer])
+
   async function starten() {
     // Ein geöffneter Favorit übernimmt geänderte Reihenfolge und Zeiten
     if (gespeichert) await speichereWorkout(alsWorkout(gespeichert))
-    onStart({ uebungIds: ids, timer: classic ? undefined : timer, sets: ids.map((id) => sets[id]), workoutId: gespeichert?.id, name: gespeichert?.name ?? vorlage?.name })
+    onStart({ uebungIds: ids, timer: classic ? undefined : timer, sets: ids.map(satz), workoutId: gespeichert?.id, name: gespeichert?.name ?? vorlage?.name })
   }
 
   async function loeschen() {
@@ -78,7 +90,18 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, vorlage, onZurueck,
         {vorlage && !gespeichert && <p className="letztes__info">{vorlage.ziel}</p>}
 
         <h2 className="label">Reihenfolge</h2>
-        <SortierListe eintraege={eintraege} onNeueReihenfolge={setIds} onInfo={setDetail} />
+        <SortierListe
+          eintraege={eintraege}
+          onNeueReihenfolge={setIds}
+          onInfo={setDetail}
+          onEntfernen={(id) => setIds((alt) => (alt.length > 1 ? alt.filter((x) => x !== id) : alt))}
+        />
+        <button type="button" className="sort__plus" onClick={() => setHinzufuegen(true)}>
+          <span className="sort__plus-icon" aria-hidden>
+            <Plus size={18} weight="bold" />
+          </span>
+          Übung hinzufügen
+        </button>
 
         {classic ? (
           <>
@@ -88,7 +111,7 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, vorlage, onZurueck,
                 <Zahlenwaehler
                   key={e.id}
                   label={e.name}
-                  wert={sets[e.id]}
+                  wert={satz(e.id)}
                   min={1}
                   max={10}
                   schritt={1}
@@ -127,6 +150,18 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, vorlage, onZurueck,
       <div className="fuss">
         <Button onClick={() => void starten()}>Starten</Button>
       </div>
+      {hinzufuegen && (
+        <UebungsAuswahl
+          art={art}
+          start={ids}
+          aktion="Übernehmen"
+          onZurueck={() => setHinzufuegen(false)}
+          onWeiter={(neu) => {
+            setIds(neu)
+            setHinzufuegen(false)
+          }}
+        />
+      )}
       {detail && <UebungDetail id={detail} onZurueck={() => setDetail(null)} />}
     </div>
   )

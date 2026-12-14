@@ -287,6 +287,7 @@
   color: var(--c-muted);
 }
 .karte__titel {
+  padding-right: calc(var(--touch-min) + var(--sp-3));
   font-family: var(--font-serif);
   font-size: var(--fs-title);
   line-height: 1.1;
@@ -294,19 +295,7 @@
 }
 .karte__info {
   font-size: var(--fs-body);
-}
-.karte__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-top: var(--sp-3);
   padding-right: calc(var(--touch-min) + var(--sp-3));
-}
-.karte__chip {
-  background: var(--c-bg);
-  border-radius: var(--radius-rund);
-  padding: var(--sp-1) var(--sp-3);
-  font-size: var(--fs-label);
 }
 .karte__pfeil {
   position: absolute;
@@ -688,14 +677,62 @@
   padding: 0;
 }
 .sort__zeile {
+  position: relative;
+  overflow: hidden;
+  border-bottom: var(--line);
+  background: var(--c-loeschen);
+}
+.sort__inhalt {
+  position: relative;
   display: grid;
   grid-template-columns: calc(var(--touch-min) * 0.6) 1fr var(--touch-min);
   align-items: center;
   gap: var(--sp-2);
   min-height: var(--touch-min);
-  border-bottom: var(--line);
   background: var(--c-bg);
-  position: relative;
+  touch-action: pan-y;
+  transition: transform var(--dauer-feder) var(--ease-sanft);
+}
+.sort__inhalt--wischt {
+  transition: none;
+}
+.sort__loeschen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 80px;
+  border: 0;
+  background: var(--c-loeschen);
+  color: var(--c-on-loeschen);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.sort__plus {
+  align-self: flex-start;
+  min-height: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-4) 0 var(--sp-1);
+  border: 0;
+  background: transparent;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+.sort__plus-icon {
+  width: calc(var(--touch-min) * 0.6);
+  height: calc(var(--touch-min) * 0.6);
+  border-radius: var(--radius-rund);
+  background: var(--c-kreide-knopf);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .sort__zeile--zieht {
   z-index: 1;

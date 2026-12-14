@@ -1,4 +1,5 @@
 import { DotsSixVertical } from '@phosphor-icons/react/dist/csr/DotsSixVertical'
+import { Trash } from '@phosphor-icons/react/dist/csr/Trash'
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
 type Eintrag = { id: string; name: string }
@@ -7,14 +8,47 @@ type Props = {
   eintraege: Eintrag[]
   onNeueReihenfolge: (ids: string[]) => void
   onInfo?: (id: string) => void
+  onEntfernen?: (id: string) => void // Wischen nach links zeigt den Abfalleimer
 }
 
-/** Liste, die sich über den Griff rechts per Ziehen umordnen lässt. */
-export function SortierListe({ eintraege, onNeueReihenfolge, onInfo }: Props) {
+const OFFEN = 80 // px, so weit gleitet die Zeile für den Abfalleimer zur Seite
+
+/** Liste, die sich über den Griff rechts per Ziehen umordnen lässt. Nach links wischen zeigt den Abfalleimer. */
+export function SortierListe({ eintraege, onNeueReihenfolge, onInfo, onEntfernen }: Props) {
   const listeRef = useRef<HTMLOListElement>(null)
   const [ziehtId, setZiehtId] = useState<string | null>(null)
   const [versatz, setVersatz] = useState(0)
   const start = useRef({ y: 0, index: 0, hoehe: 0 })
+  const [offenId, setOffenId] = useState<string | null>(null)
+  const [wisch, setWisch] = useState<{ id: string; dx: number } | null>(null)
+  const wischStart = useRef({ x: 0, y: 0, basis: 0, aktiv: false, bewegt: false })
+  const darfLoeschen = !!onEntfernen && eintraege.length > 1
+
+  const wischRunter = (e: PointerEvent<HTMLDivElement>, id: string) => {
+    if (!darfLoeschen) return
+    wischStart.current = { x: e.clientX, y: e.clientY, basis: offenId === id ? -OFFEN : 0, aktiv: false, bewegt: false }
+    setWisch({ id, dx: wischStart.current.basis })
+  }
+  const wischBewegen = (e: PointerEvent<HTMLDivElement>) => {
+    if (!wisch) return
+    const w = wischStart.current
+    const dx = e.clientX - w.x
+    const dy = e.clientY - w.y
+    if (!w.aktiv) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return setWisch(null) // senkrecht: scrollen
+      if (Math.abs(dx) < 8) return
+      w.aktiv = true
+      w.bewegt = true
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
+    setWisch({ id: wisch.id, dx: Math.max(-OFFEN * 1.3, Math.min(0, w.basis + dx)) })
+  }
+  const wischLos = () => {
+    if (!wisch) return
+    if (wischStart.current.aktiv) setOffenId(wisch.dx < -OFFEN / 2 ? wisch.id : null)
+    setWisch(null)
+  }
+  const versatzX = (id: string) => (wisch?.id === id && wischStart.current.aktiv ? wisch.dx : offenId === id ? -OFFEN : 0)
 
   const runter = (e: PointerEvent<HTMLSpanElement>, id: string, index: number) => {
     const zeile = (e.currentTarget.closest('li') as HTMLLIElement).getBoundingClientRect()
@@ -63,23 +97,57 @@ export function SortierListe({ eintraege, onNeueReihenfolge, onInfo }: Props) {
           className={`sort__zeile${x.id === ziehtId ? ' sort__zeile--zieht' : ''}`}
           style={x.id === ziehtId ? { transform: `translateY(${versatz}px)` } : undefined}
         >
-          <span className="sort__nr">{i + 1}</span>
-          <button type="button" className="sort__name" onClick={() => onInfo?.(x.id)}>
-            {x.name}
-          </button>
-          <span
-            className="sort__griff"
-            role="button"
-            tabIndex={0}
-            aria-label={`${x.name} verschieben`}
-            onPointerDown={(e) => runter(e, x.id, i)}
-            onPointerMove={bewegen}
-            onPointerUp={los}
-            onPointerCancel={los}
-            onKeyDown={(e) => tasten(e, i)}
+          {darfLoeschen && (
+            <button
+              type="button"
+              className="sort__loeschen"
+              aria-label={`${x.name} entfernen`}
+              tabIndex={offenId === x.id ? 0 : -1}
+              onClick={() => {
+                setOffenId(null)
+                onEntfernen?.(x.id)
+              }}
+            >
+              <Trash size={24} weight="bold" aria-hidden />
+            </button>
+          )}
+          <div
+            className={`sort__inhalt${wisch?.id === x.id && wischStart.current.aktiv ? ' sort__inhalt--wischt' : ''}`}
+            style={{ transform: `translateX(${versatzX(x.id)}px)` }}
+            onPointerDown={(e) => wischRunter(e, x.id)}
+            onPointerMove={wischBewegen}
+            onPointerUp={wischLos}
+            onPointerCancel={wischLos}
           >
-            <DotsSixVertical size={24} weight="bold" aria-hidden />
-          </span>
+            <span className="sort__nr">{i + 1}</span>
+            <button
+              type="button"
+              className="sort__name"
+              onClick={() => {
+                if (wischStart.current.bewegt) return void (wischStart.current.bewegt = false)
+                if (offenId) return setOffenId(null)
+                onInfo?.(x.id)
+              }}
+            >
+              {x.name}
+            </button>
+            <span
+              className="sort__griff"
+              role="button"
+              tabIndex={0}
+              aria-label={`${x.name} verschieben`}
+              onPointerDown={(e) => {
+                e.stopPropagation()
+                runter(e, x.id, i)
+              }}
+              onPointerMove={bewegen}
+              onPointerUp={los}
+              onPointerCancel={los}
+              onKeyDown={(e) => tasten(e, i)}
+            >
+              <DotsSixVertical size={24} weight="bold" aria-hidden />
+            </span>
+          </div>
         </li>
       ))}
     </ol>

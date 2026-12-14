@@ -194,7 +194,6 @@ export function Training() {
                 <NaechstesTraining
                   name={naechstes.name}
                   info={info(naechstes)}
-                  uebungen={naechstes.uebungen.slice(0, 4).map((u) => uebung(u.uebungId)?.name ?? u.uebungId)}
                   onTippen={() => oeffne(naechstes)}
                 />
               )}
