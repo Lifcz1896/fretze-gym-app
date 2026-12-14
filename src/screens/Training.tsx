@@ -8,6 +8,8 @@ import type { Art, TimerEinstellung, Workout } from '../data/types'
 import { useLive } from '../data/useLive'
 import { ladeFavoriten } from '../data/workouts'
 import { audioEntsperren } from '../timer/sounds'
+import { ClassicEnde } from './ClassicEnde'
+import { ClassicLauf, type ClassicErgebnis } from './ClassicLauf'
 import { TimerEnde } from './TimerEnde'
 import { TimerLauf } from './TimerLauf'
 import { UebungsAuswahl } from './UebungsAuswahl'
@@ -27,6 +29,7 @@ type Ansicht =
   | { typ: 'lauf'; lauf: Lauf }
   | { typ: 'ende'; lauf: Lauf; dauerSek: number }
   | { typ: 'classic'; start: Start }
+  | { typ: 'classicEnde'; ergebnis: ClassicErgebnis }
 
 export function Training() {
   const [art, setArt] = useState<Art>('classic')
@@ -72,18 +75,21 @@ export function Training() {
   }
 
   if (ansicht.typ === 'classic') {
-    // Geführtes Training für Classic folgt in 4c.
     return (
       <div className="vollbild">
-        <section className="screen">
-          <Button variante="text" className="zurueck" onClick={() => setAnsicht({ typ: 'start' })}>
-            Zurück
-          </Button>
-          <h1 className="title">Training</h1>
-          <p className="leer">
-            {ansicht.start.uebungIds.length} Übungen, {ansicht.start.sets.reduce((a, b) => a + b, 0)} Sets. Das geführte Training folgt in Schritt 4c.
-          </p>
-        </section>
+        <ClassicLauf
+          start={ansicht.start}
+          onFertig={(ergebnis) => setAnsicht({ typ: 'classicEnde', ergebnis })}
+          onAbbruch={abbrechen}
+        />
+      </div>
+    )
+  }
+
+  if (ansicht.typ === 'classicEnde') {
+    return (
+      <div className="vollbild">
+        <ClassicEnde {...ansicht.ergebnis} onFertig={() => setAnsicht({ typ: 'start' })} />
       </div>
     )
   }

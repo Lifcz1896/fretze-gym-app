@@ -440,3 +440,44 @@
   border-color: var(--c-ink);
   box-shadow: inset 0 0 0 calc(var(--bw-strong) - var(--bw)) var(--c-ink);
 }
+
+/* Zahl zum direkt Eintippen (ZahlFeld) */
+.zahl__eingabe {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: var(--bw) solid var(--c-border);
+  border-radius: 0;
+}
+.zahl__eingabe:focus {
+  outline: none;
+  border-bottom: var(--bw-strong) solid var(--c-ink);
+}
+
+/* Liste erledigter Sätze */
+.saetze {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.saetze__zeile {
+  display: grid;
+  grid-template-columns: calc(var(--touch-min) * 0.6) 1fr;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--touch-min);
+  border-bottom: var(--line);
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+}
+.saetze__nr {
+  font-weight: 600;
+  font-size: var(--fs-label);
+  color: var(--c-muted);
+  text-align: center;
+}
