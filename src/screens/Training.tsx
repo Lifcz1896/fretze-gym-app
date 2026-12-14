@@ -1,11 +1,17 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Button } from '../components/Button'
 import { SegmentTabs } from '../components/SegmentTabs'
 import { Zeile } from '../components/Zeile'
+import { uebung } from '../data/catalog'
+import { speichereSession } from '../data/sessions'
+import type { Art, TimerEinstellung, Workout } from '../data/types'
 import { useLive } from '../data/useLive'
 import { ladeFavoriten } from '../data/workouts'
-import type { Art } from '../data/types'
+import { audioEntsperren } from '../timer/sounds'
+import { TimerEnde } from './TimerEnde'
+import { TimerLauf } from './TimerLauf'
 import { UebungsAuswahl } from './UebungsAuswahl'
+import { WorkoutUebersicht } from './WorkoutUebersicht'
 
 const ARTEN: { wert: Art; label: string }[] = [
   { wert: 'classic', label: 'Classic' },
@@ -13,21 +19,76 @@ const ARTEN: { wert: Art; label: string }[] = [
   { wert: 'mobility', label: 'Mobility' },
 ]
 
+type Lauf = { uebungIds: string[]; timer: TimerEinstellung; workoutId?: string }
+type Ansicht =
+  | { typ: 'start' }
+  | { typ: 'auswahl' }
+  | { typ: 'uebersicht'; uebungIds: string[]; favorit?: Workout }
+  | { typ: 'lauf'; lauf: Lauf }
+  | { typ: 'ende'; lauf: Lauf; dauerSek: number }
+
 export function Training() {
   const [art, setArt] = useState<Art>('classic')
-  const [auswahl, setAuswahl] = useState(false)
+  const [ansicht, setAnsicht] = useState<Ansicht>({ typ: 'start' })
   const favoriten = useLive(() => ladeFavoriten(art), [art]) ?? []
 
-  if (auswahl && art !== 'classic') {
-    return (
-      <UebungsAuswahl
-        art={art}
-        onZurueck={() => setAuswahl(false)}
-        onWeiter={() => {
-          /* Übersicht mit Reihenfolge und Timer folgt in Schritt 3b */
-        }}
-      />
-    )
+  const lauf = ansicht.typ === 'lauf' ? ansicht.lauf : null
+  const fertig = useCallback(
+    ({ start, ende }: { start: number; ende: number }) => {
+      if (!lauf) return
+      void speichereSession({ art, start, ende, timer: lauf.timer, uebungIds: lauf.uebungIds, workoutId: lauf.workoutId })
+      setAnsicht({ typ: 'ende', lauf, dauerSek: (ende - start) / 1000 })
+    },
+    [art, lauf],
+  )
+  const abbrechen = useCallback(() => setAnsicht({ typ: 'start' }), [])
+
+  if (art !== 'classic') {
+    switch (ansicht.typ) {
+      case 'auswahl':
+        return (
+          <UebungsAuswahl
+            art={art}
+            onZurueck={() => setAnsicht({ typ: 'start' })}
+            onWeiter={(uebungIds) => setAnsicht({ typ: 'uebersicht', uebungIds })}
+          />
+        )
+      case 'uebersicht':
+        return (
+          <WorkoutUebersicht
+            art={art}
+            uebungIds={ansicht.uebungIds}
+            favorit={ansicht.favorit}
+            onZurueck={() => setAnsicht(ansicht.favorit ? { typ: 'start' } : { typ: 'auswahl' })}
+            onStart={(l) => {
+              void audioEntsperren() // direkt im Tippen auf „Starten“ (iOS)
+              setAnsicht({ typ: 'lauf', lauf: l })
+            }}
+          />
+        )
+      case 'lauf':
+        return (
+          <div className="vollbild">
+            <TimerLauf
+              konfig={{ ...ansicht.lauf.timer, uebungen: ansicht.lauf.uebungIds.length }}
+              namen={ansicht.lauf.uebungIds.map((id) => uebung(id)?.name ?? id)}
+              onFertig={fertig}
+              onAbbruch={abbrechen}
+            />
+          </div>
+        )
+      case 'ende':
+        return (
+          <div className="vollbild">
+            <TimerEnde
+              dauerSek={ansicht.dauerSek}
+              runden={ansicht.lauf.timer.runden}
+              uebungen={ansicht.lauf.uebungIds.length}
+              onFertig={() => setAnsicht({ typ: 'start' })}
+            />
+          </div>
+        )
+    }
   }
 
   return (
@@ -48,14 +109,12 @@ export function Training() {
                   key={w.id}
                   titel={w.name}
                   info={`${w.uebungen.length} Übungen`}
-                  onTippen={() => {
-                    /* Favorit öffnen folgt in Schritt 3b */
-                  }}
+                  onTippen={() => setAnsicht({ typ: 'uebersicht', uebungIds: w.uebungen.map((u) => u.uebungId), favorit: w })}
                 />
               ))}
             </div>
           )}
-          <Button className="screen__aktion" onClick={() => setAuswahl(true)}>
+          <Button className="screen__aktion" onClick={() => setAnsicht({ typ: 'auswahl' })}>
             Neues Workout
           </Button>
         </>

@@ -108,3 +108,12 @@
   font-size: var(--fs-body);
   margin-top: 0;
 }
+
+.favorit {
+  display: grid;
+  gap: var(--sp-2);
+}
+.btn.links {
+  align-self: flex-start;
+  padding-left: 0;
+}

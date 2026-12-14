@@ -345,3 +345,46 @@
   color: var(--c-muted);
   flex: none;
 }
+
+/* Sortier-Liste */
+.sort {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sort__zeile {
+  display: grid;
+  grid-template-columns: calc(var(--touch-min) * 0.6) 1fr var(--touch-min);
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--touch-min);
+  border-bottom: var(--line);
+  background: var(--c-bg);
+  position: relative;
+}
+.sort__zeile--zieht {
+  z-index: 1;
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--radius);
+}
+.sort__nr {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: var(--fs-label);
+  color: var(--c-muted);
+  text-align: center;
+}
+.sort__name {
+  font-family: var(--font-serif);
+  font-size: var(--fs-row);
+  line-height: 1.15;
+}
+.sort__griff {
+  height: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-muted);
+  touch-action: none;
+  cursor: grab;
+}
