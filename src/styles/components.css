@@ -554,3 +554,86 @@
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* Monatskalender */
+.kal__kopf {
+  display: grid;
+  grid-template-columns: var(--touch-min) 1fr var(--touch-min);
+  align-items: center;
+}
+.kal__titel {
+  text-align: center;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+}
+.kal__pfeil {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  background: transparent;
+  border: 0;
+  color: var(--c-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.kal__raster {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--sp-1);
+}
+.kal__wt {
+  text-align: center;
+  font-size: var(--fs-label);
+  color: var(--c-muted);
+  padding: var(--sp-1) 0;
+}
+.kal__tag {
+  min-height: var(--touch-min);
+  background: transparent;
+  border: var(--bw-strong) solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.kal__tag--heute {
+  text-decoration: underline;
+  text-underline-offset: var(--sp-1);
+}
+.kal__tag--training {
+  background: var(--c-ink);
+  color: var(--c-on-ink);
+  font-weight: 600;
+}
+.kal__tag--gewaehlt {
+  border-color: var(--c-ink);
+  box-shadow: inset 0 0 0 var(--bw-strong) var(--c-bg);
+}
+
+/* Trainings eines Tages */
+.tag {
+  display: grid;
+  gap: var(--sp-3);
+}
+.tag__training {
+  display: grid;
+  gap: var(--sp-1);
+  padding-bottom: var(--sp-3);
+  border-bottom: var(--line);
+}
+.tag__uebung {
+  font-family: var(--font-cond);
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tag__uebung b {
+  font-weight: 600;
+}
