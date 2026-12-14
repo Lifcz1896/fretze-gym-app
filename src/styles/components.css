@@ -500,3 +500,57 @@
 .saetze__zeile--aktiv .saetze__aendern {
   color: var(--c-ink);
 }
+
+/* Kennzahl (Profil) */
+.kennzahlen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: var(--line);
+  border-bottom: var(--line);
+}
+.kennzahl {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-4) 0;
+}
+.kennzahl + .kennzahl {
+  border-left: var(--line);
+  padding-left: var(--sp-4);
+}
+.kennzahl__label {
+  font-size: var(--fs-label);
+  color: var(--c-muted);
+}
+.kennzahl__wert {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: calc(var(--fs-input) * 1.5);
+  line-height: 1;
+  color: var(--c-num);
+  font-variant-numeric: tabular-nums;
+}
+.kennzahl__einheit {
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--c-muted);
+}
+
+/* Letztes Training (Profil) */
+.letztes {
+  display: grid;
+  gap: var(--sp-1);
+}
+.letztes__titel {
+  font-family: var(--font-serif);
+  font-size: var(--fs-name);
+  line-height: 1.15;
+  color: var(--c-ink);
+  margin: 0;
+}
+.letztes__info {
+  font-family: var(--font-cond);
+  font-size: var(--fs-body);
+  color: var(--c-ink);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
