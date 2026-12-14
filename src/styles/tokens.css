@@ -53,6 +53,7 @@
   --line: var(--bw) solid var(--c-surface);
   --touch-min: 48px;
   --button-h: 56px;
+  --zeile-h: 62px;
   --bar-h: 6px;
 
   color-scheme: light;

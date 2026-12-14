@@ -1,0 +1,49 @@
+import { useMemo, useState } from 'react'
+import { AuswahlZeile } from '../components/AuswahlZeile'
+import { Button } from '../components/Button'
+import { Hinweis } from '../components/Hinweis'
+import { katalog, nachGruppe } from '../data/catalog'
+import type { Art } from '../data/types'
+
+type Props = {
+  art: Exclude<Art, 'classic'>
+  onZurueck: () => void
+  onWeiter: (uebungIds: string[]) => void
+}
+
+/** Schritt 1: Übungen wählen. Die Reihenfolge des Antippens ist die Reihenfolge im Workout. */
+export function UebungsAuswahl({ art, onZurueck, onWeiter }: Props) {
+  const liste = useMemo(() => katalog(art), [art])
+  const gruppen = useMemo(() => nachGruppe(liste), [liste])
+  const [gewaehlt, setGewaehlt] = useState<string[]>([])
+  const platzhalter = liste.some((u) => u.platzhalter)
+
+  const umschalten = (id: string) =>
+    setGewaehlt((alt) => (alt.includes(id) ? alt.filter((x) => x !== id) : [...alt, id]))
+
+  return (
+    <div className="vollbild">
+      <section className="screen">
+        <Button variante="text" className="zurueck" onClick={onZurueck}>
+          Zurück
+        </Button>
+        <h1 className="title">Übungen wählen</h1>
+        {platzhalter && <Hinweis>Platzhalter-Übungen. Die echte Liste folgt.</Hinweis>}
+        {gruppen.map(([gruppe, uebungen]) => (
+          <div key={gruppe} className="gruppe">
+            <h2 className="label gruppe__titel">{gruppe}</h2>
+            {uebungen.map((u) => {
+              const i = gewaehlt.indexOf(u.id)
+              return <AuswahlZeile key={u.id} name={u.name} nummer={i < 0 ? null : i + 1} onTippen={() => umschalten(u.id)} />
+            })}
+          </div>
+        ))}
+      </section>
+      <div className="fuss">
+        <Button disabled={gewaehlt.length === 0} onClick={() => onWeiter(gewaehlt)}>
+          {gewaehlt.length === 0 ? 'Workout starten' : `Workout starten (${gewaehlt.length})`}
+        </Button>
+      </div>
+    </div>
+  )
+}

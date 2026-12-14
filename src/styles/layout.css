@@ -65,3 +65,46 @@
   color: var(--c-num);
   margin: var(--sp-6) 0 0;
 }
+
+/* Screen, der die Höhe bis zur Tab-Leiste füllt (Hauptaktion unten) */
+.screen--fuellen {
+  min-height: calc(100dvh - var(--button-h) - var(--sp-3) - env(safe-area-inset-bottom));
+}
+
+/* Vollbild über der Tab-Leiste, mit festem Fussbereich für die Hauptaktion */
+.vollbild {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  background: var(--c-bg);
+  display: flex;
+  flex-direction: column;
+}
+.vollbild > .screen {
+  flex: 1;
+}
+.fuss {
+  position: sticky;
+  bottom: 0;
+  background: var(--c-bg);
+  border-top: var(--line);
+  padding: var(--sp-3) calc(var(--sp-5) + env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom))
+    calc(var(--sp-5) + env(safe-area-inset-left));
+}
+.btn.zurueck {
+  align-self: flex-start;
+  padding-left: 0;
+  font-size: var(--fs-body);
+}
+
+.gruppe {
+  margin-top: var(--sp-4);
+}
+.gruppe__titel {
+  padding-bottom: var(--sp-1);
+}
+.leer--klein {
+  font-size: var(--fs-body);
+  margin-top: 0;
+}
