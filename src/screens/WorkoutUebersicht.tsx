@@ -8,6 +8,7 @@ import { uebung } from '../data/catalog'
 import { neueId } from '../data/db'
 import type { Art, TimerEinstellung, Workout } from '../data/types'
 import { loescheWorkout, speichereWorkout } from '../data/workouts'
+import { UebungDetail } from './UebungDetail'
 import { gesamtMs, planen } from '../timer/engine'
 import { mmss } from '../timer/format'
 
@@ -31,6 +32,7 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart 
   const [name, setName] = useState('')
   const [gespeichert, setGespeichert] = useState<Workout | undefined>(favorit)
   const [frageLoeschen, setFrageLoeschen] = useState(false)
+  const [detail, setDetail] = useState<string | null>(null)
 
   const set = (k: keyof TimerEinstellung) => (w: number) => setTimer((t) => ({ ...t, [k]: w }))
   const dauer = gesamtMs(planen({ ...timer, uebungen: ids.length, countdown: 0 })) / 1000
@@ -69,7 +71,7 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart 
         <h1 className="title">{gespeichert?.name ?? 'Übersicht'}</h1>
 
         <h2 className="label">Reihenfolge</h2>
-        <SortierListe eintraege={eintraege} onNeueReihenfolge={setIds} />
+        <SortierListe eintraege={eintraege} onNeueReihenfolge={setIds} onInfo={setDetail} />
 
         <h2 className="label screen__abstand">Timer</h2>
         <div className="liste">
@@ -97,6 +99,7 @@ export function WorkoutUebersicht({ art, uebungIds, favorit, onZurueck, onStart 
       <div className="fuss">
         <Button onClick={() => void starten()}>Starten</Button>
       </div>
+      {detail && <UebungDetail id={detail} onZurueck={() => setDetail(null)} />}
     </div>
   )
 }

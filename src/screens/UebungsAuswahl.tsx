@@ -4,6 +4,7 @@ import { Button } from '../components/Button'
 import { Hinweis } from '../components/Hinweis'
 import { katalog, nachGruppe } from '../data/catalog'
 import type { Art } from '../data/types'
+import { UebungDetail } from './UebungDetail'
 
 type Props = {
   art: Exclude<Art, 'classic'>
@@ -16,6 +17,7 @@ export function UebungsAuswahl({ art, onZurueck, onWeiter }: Props) {
   const liste = useMemo(() => katalog(art), [art])
   const gruppen = useMemo(() => nachGruppe(liste), [liste])
   const [gewaehlt, setGewaehlt] = useState<string[]>([])
+  const [detail, setDetail] = useState<string | null>(null)
   const platzhalter = liste.some((u) => u.platzhalter)
 
   const umschalten = (id: string) =>
@@ -34,7 +36,7 @@ export function UebungsAuswahl({ art, onZurueck, onWeiter }: Props) {
             <h2 className="label gruppe__titel">{gruppe}</h2>
             {uebungen.map((u) => {
               const i = gewaehlt.indexOf(u.id)
-              return <AuswahlZeile key={u.id} name={u.name} nummer={i < 0 ? null : i + 1} onTippen={() => umschalten(u.id)} />
+              return <AuswahlZeile key={u.id} name={u.name} nummer={i < 0 ? null : i + 1} onTippen={() => umschalten(u.id)} onInfo={() => setDetail(u.id)} />
             })}
           </div>
         ))}
@@ -44,6 +46,7 @@ export function UebungsAuswahl({ art, onZurueck, onWeiter }: Props) {
           {gewaehlt.length === 0 ? 'Workout starten' : `Workout starten (${gewaehlt.length})`}
         </Button>
       </div>
+      {detail && <UebungDetail id={detail} onZurueck={() => setDetail(null)} />}
     </div>
   )
 }

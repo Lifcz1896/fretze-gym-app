@@ -274,17 +274,31 @@
 
 /* Auswahl-Zeile */
 .wahl {
-  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr var(--touch-min) var(--touch-min);
+  align-items: stretch;
+  border-bottom: var(--line);
+}
+.wahl__knopf {
   min-height: var(--touch-min);
   padding: var(--sp-2) 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
   background: transparent;
   border: 0;
-  border-bottom: var(--line);
   text-align: left;
+  cursor: pointer;
+}
+.wahl__rechts {
+  justify-content: flex-end;
+}
+.wahl__info {
+  background: transparent;
+  border: 0;
+  color: var(--c-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 .wahl__name {
@@ -305,8 +319,9 @@
   font-family: var(--font-cond);
   font-weight: 600;
   font-size: var(--fs-label);
+  color: var(--c-ink);
 }
-.wahl[aria-checked='true'] .wahl__marke {
+.wahl__marke--an {
   background: var(--c-ink);
   border-color: var(--c-ink);
   color: var(--c-on-ink);
@@ -375,6 +390,12 @@
   text-align: center;
 }
 .sort__name {
+  background: transparent;
+  border: 0;
+  padding: var(--sp-2) 0;
+  text-align: left;
+  color: var(--c-ink);
+  cursor: pointer;
   font-family: var(--font-serif);
   font-size: var(--fs-row);
   line-height: 1.15;

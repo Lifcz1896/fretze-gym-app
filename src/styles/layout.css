@@ -117,3 +117,24 @@
   align-self: flex-start;
   padding-left: 0;
 }
+
+/* Vollbild über einem anderen Vollbild (z. B. Detailansicht) */
+.vollbild--oben {
+  z-index: 20;
+}
+.schritte,
+.tipps {
+  margin: 0;
+  padding-left: var(--sp-6);
+  display: grid;
+  gap: var(--sp-2);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+.schritte li::marker {
+  font-weight: 600;
+  color: var(--c-muted);
+}
+.tipps li::marker {
+  color: var(--c-muted);
+}

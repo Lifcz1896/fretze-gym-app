@@ -6,10 +6,11 @@ type Eintrag = { id: string; name: string }
 type Props = {
   eintraege: Eintrag[]
   onNeueReihenfolge: (ids: string[]) => void
+  onInfo?: (id: string) => void
 }
 
 /** Liste, die sich über den Griff rechts per Ziehen umordnen lässt. */
-export function SortierListe({ eintraege, onNeueReihenfolge }: Props) {
+export function SortierListe({ eintraege, onNeueReihenfolge, onInfo }: Props) {
   const listeRef = useRef<HTMLOListElement>(null)
   const [ziehtId, setZiehtId] = useState<string | null>(null)
   const [versatz, setVersatz] = useState(0)
@@ -63,7 +64,9 @@ export function SortierListe({ eintraege, onNeueReihenfolge }: Props) {
           style={x.id === ziehtId ? { transform: `translateY(${versatz}px)` } : undefined}
         >
           <span className="sort__nr">{i + 1}</span>
-          <span className="sort__name">{x.name}</span>
+          <button type="button" className="sort__name" onClick={() => onInfo?.(x.id)}>
+            {x.name}
+          </button>
           <span
             className="sort__griff"
             role="button"
