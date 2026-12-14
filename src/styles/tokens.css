@@ -29,6 +29,19 @@
   --chart-stroke: 2px;
   --chart-h: 168px;
 
+  /* Übungsfiguren: flache, gefüllte Figur; "fern" = abgewandter Arm/Bein */
+  --figur-haut: #d2a07c;
+  --figur-haut-fern: #b3825f;
+  --figur-haar: #3b2a1f;
+  --figur-shirt: #18203a;
+  --figur-shirt-fern: #0c1122;
+  --figur-hose: #7a7f8d;
+  --figur-hose-fern: #5a5f6e;
+  --figur-schuh: #b8730a;
+  --figur-schuh-fern: #8a5607;
+  --figur-gewicht: #b8730a;
+  --figur-matte: #e4e4e4;
+
   /* Schriften */
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
@@ -81,6 +94,16 @@
   --c-round: #e4e4e4;
   --c-round-text: #000000;
   --c-round-bar: #e4e4e4;
+
+  /* Figur: Navy-Shirt wäre auf Navy unsichtbar, daher Blau */
+  --figur-shirt: #4f74b8;
+  --figur-shirt-fern: #3d5c96;
+  --figur-hose: #a3a9ba;
+  --figur-hose-fern: #7680a0;
+  --figur-schuh: #f0a840;
+  --figur-schuh-fern: #c4862c;
+  --figur-gewicht: #f0a840;
+  --figur-matte: #2a3352;
 
   color-scheme: dark;
 }
