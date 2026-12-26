@@ -685,9 +685,9 @@
 .sort__inhalt {
   position: relative;
   display: grid;
-  grid-template-columns: calc(var(--touch-min) * 0.6) 1fr var(--touch-min);
+  grid-template-columns: calc(var(--touch-min) * 0.6) 1fr auto var(--touch-min);
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-1);
   min-height: var(--touch-min);
   background: var(--c-bg);
   touch-action: pan-y;
@@ -706,6 +706,17 @@
   background: var(--c-loeschen);
   color: var(--c-on-loeschen);
   display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.sort__info {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  background: transparent;
+  color: var(--c-muted);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;

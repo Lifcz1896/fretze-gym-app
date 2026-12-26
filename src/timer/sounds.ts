@@ -2,6 +2,25 @@
 import type { Ereignis } from './engine'
 
 let ctx: AudioContext | null = null
+let ausgang: AudioNode | null = null
+
+// Alle Töne laufen über eine Verstärkung (etwa doppelt so laut) und einen Begrenzer, damit nichts verzerrt.
+const VERSTAERKUNG = 2
+
+function ausgangFuer(c: AudioContext): AudioNode {
+  if (ausgang) return ausgang
+  const laut = c.createGain()
+  laut.gain.value = VERSTAERKUNG
+  const begrenzer = c.createDynamicsCompressor()
+  begrenzer.threshold.value = -3
+  begrenzer.knee.value = 0
+  begrenzer.ratio.value = 20
+  begrenzer.attack.value = 0.002
+  begrenzer.release.value = 0.1
+  laut.connect(begrenzer).connect(c.destination)
+  ausgang = laut
+  return laut
+}
 
 /** Muss beim Tippen auf „Start“ aufgerufen werden (iOS verlangt eine Geste). */
 export async function audioEntsperren(): Promise<void> {
@@ -43,7 +62,7 @@ function ton(
   gain.gain.setValueAtTime(0.0001, t0)
   gain.gain.exponentialRampToValueAtTime(lautstaerke, t0 + anschlag)
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer)
-  osc.connect(gain).connect(ctx.destination)
+  osc.connect(gain).connect(ausgangFuer(ctx))
   osc.start(t0)
   osc.stop(t0 + dauer + 0.02)
 }

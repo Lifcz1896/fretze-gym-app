@@ -1,5 +1,6 @@
 import { DotsSixVertical } from '@phosphor-icons/react/dist/csr/DotsSixVertical'
 import { Trash } from '@phosphor-icons/react/dist/csr/Trash'
+import { Info } from '@phosphor-icons/react/dist/csr/Info'
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
 type Eintrag = { id: string; name: string }
@@ -131,6 +132,11 @@ export function SortierListe({ eintraege, onNeueReihenfolge, onInfo, onEntfernen
             >
               {x.name}
             </button>
+            {onInfo && (
+              <button type="button" className="sort__info" aria-label={`${x.name} erklären`} onClick={() => onInfo(x.id)}>
+                <Info size={22} aria-hidden />
+              </button>
+            )}
             <span
               className="sort__griff"
               role="button"
