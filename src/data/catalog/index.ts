@@ -1,6 +1,7 @@
 import type { Art } from '../types'
 import { CLASSIC } from './classic'
 import { DETAILS } from './details'
+import { ERWEITERUNG } from './erweiterung'
 import { INTERVAL } from './interval'
 import { MOBILITY } from './mobility'
 import type { Uebung } from './types'
@@ -10,7 +11,7 @@ import type { EigeneUebung } from '../types'
 export type { Uebung }
 export { MUSKELGRUPPEN } from './classic'
 
-const ALLE: Uebung[] = [...[...INTERVAL, ...MOBILITY].map((u) => ({ ...DETAILS[u.name], ...u })), ...CLASSIC]
+const ALLE: Uebung[] = [...[...INTERVAL, ...MOBILITY].map((u) => ({ ...DETAILS[u.name], ...u })), ...CLASSIC, ...ERWEITERUNG]
 const NACH_ID = new Map(ALLE.map((u) => [u.id, u]))
 
 export function katalog(art: Art): Uebung[] {

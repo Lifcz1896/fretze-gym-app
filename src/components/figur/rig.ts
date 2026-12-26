@@ -20,7 +20,7 @@ export type Pose = {
   beinKurz?: [number, number]
 }
 
-export type Teil = 'kurzhantel' | 'kettlebell' | 'scheibe' | 'griff' | 'rolle' | 'platte' | 'polster'
+export type Teil = 'kurzhantel' | 'kettlebell' | 'kettlebellOben' | 'scheibe' | 'griff' | 'rolle' | 'platte' | 'polster'
 
 export type Art = 'polster' | 'gestell'
 /** Feste Form eines Geräts (Bank, Maschine, Wand). Rechtecke, Flächen und Kreise sind gefüllt, Linien gezogen. */

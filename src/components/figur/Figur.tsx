@@ -183,6 +183,14 @@ function GeraetInHand({ teil, versatz = [0, 0] }: { teil: Teil; versatz?: P }) {
         <circle className="figur__gewicht" cx={0} cy={6} r={5.5} />
       </g>
     )
+  // Bottoms-up: Kugel oben über der Hand
+  if (teil === 'kettlebellOben')
+    return (
+      <g transform={v}>
+        <path className="figur__griff" d="M-3.5 -1 Q0 3.5 3.5 -1" />
+        <circle className="figur__gewicht" cx={0} cy={-6} r={5.5} />
+      </g>
+    )
   if (teil === 'kurzhantel')
     return (
       <g transform={v}>
