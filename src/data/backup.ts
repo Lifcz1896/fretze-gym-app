@@ -2,7 +2,7 @@ import { db } from './db'
 import { tagKey } from './kalender'
 
 const SCHLUESSEL = 'fretze.backup.v1' // Zeitpunkt des letzten Exports (nur auf diesem Gerät)
-const TABELLEN = ['workouts', 'sessions', 'sets', 'gewicht'] as const
+const TABELLEN = ['workouts', 'sessions', 'sets', 'gewicht', 'eigeneUebungen'] as const
 
 export const BACKUP_TAGE = 30
 
@@ -19,14 +19,15 @@ export function backupFaellig(profilErstellt: number): boolean {
 
 /** Alle Daten als JSON-Datei. */
 export async function backupDatei(): Promise<File> {
-  const [profil, workouts, sessions, sets, gewicht] = await Promise.all([
+  const [profil, workouts, sessions, sets, gewicht, eigeneUebungen] = await Promise.all([
     db.profil.toArray(),
     db.workouts.toArray(),
     db.sessions.toArray(),
     db.sets.toArray(),
     db.gewicht.toArray(),
+    db.eigeneUebungen.toArray(),
   ])
-  const daten = { app: 'fretze-gym', version: 2, exportiertAm: Date.now(), profil, workouts, sessions, sets, gewicht }
+  const daten = { app: 'fretze-gym', version: 3, exportiertAm: Date.now(), profil, workouts, sessions, sets, gewicht, eigeneUebungen }
   const name = (profil[0]?.name ?? 'profil').toLowerCase().replace(/[^a-z0-9äöü]+/g, '-')
   return new File([JSON.stringify(daten)], `fretze-gym-${name}-${tagKey(Date.now())}.json`, { type: 'application/json' })
 }
@@ -65,8 +66,8 @@ export async function importieren(datei: File): Promise<ImportErgebnis> {
   }
   if (daten?.app !== 'fretze-gym') throw new Error('Die Datei ist kein Fretze-Gym-Backup.')
 
-  const neu: Record<(typeof TABELLEN)[number], number> = { workouts: 0, sessions: 0, sets: 0, gewicht: 0 }
-  await db.transaction('rw', [db.profil, db.workouts, db.sessions, db.sets, db.gewicht], async () => {
+  const neu: Record<(typeof TABELLEN)[number], number> = { workouts: 0, sessions: 0, sets: 0, gewicht: 0, eigeneUebungen: 0 }
+  await db.transaction('rw', [db.profil, db.workouts, db.sessions, db.sets, db.gewicht, db.eigeneUebungen], async () => {
     // Profil nur übernehmen, wenn auf diesem Gerät noch keines existiert
     const profil = Array.isArray(daten.profil) ? daten.profil[0] : undefined
     if (profil && (await db.profil.count()) === 0) await db.profil.add(profil)

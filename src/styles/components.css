@@ -1795,3 +1795,23 @@
 .feier :focus-visible {
   outline-color: var(--feier-text);
 }
+
+/* Formular: eigene Übung */
+.formular {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.field__input--mehrzeilig {
+  min-height: calc(var(--button-h) * 2);
+  padding: var(--sp-2) var(--sp-3);
+  line-height: 1.35;
+  resize: vertical;
+}
+.field__input--mehrzeilig:focus {
+  padding: calc(var(--sp-2) - var(--bw)) calc(var(--sp-3) - var(--bw));
+}
+.formular__loeschen {
+  color: var(--c-loeschen);
+  align-self: flex-start;
+}

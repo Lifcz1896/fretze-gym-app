@@ -10,4 +10,5 @@ export interface Uebung {
   platzhalter: boolean // true, bis die echte Liste da ist
   schritte?: string[] // Erklärung: So geht's
   tipps?: string[] // Erklärung: Darauf achten
+  eigene?: boolean // vom User erfasst, ohne Figur
 }

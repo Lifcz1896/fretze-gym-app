@@ -4,6 +4,8 @@ import { DETAILS } from './details'
 import { INTERVAL } from './interval'
 import { MOBILITY } from './mobility'
 import type { Uebung } from './types'
+import { eigeneImSpeicher } from '../eigeneUebungen'
+import type { EigeneUebung } from '../types'
 
 export type { Uebung }
 export { MUSKELGRUPPEN } from './classic'
@@ -36,8 +38,16 @@ export function passtZuFilter(u: Uebung, filter: string): boolean {
   return u.gruppe === filter
 }
 
+/** Eigene Übung im Format des Katalogs (Classic, damit Gewicht und Wiederholungen erfasst werden). */
+export function alsUebung(e: EigeneUebung): Uebung {
+  return { id: e.id, name: e.name, art: 'classic', gruppe: e.gruppe, geraet: e.geraet || undefined, koerpergewicht: e.koerpergewicht, platzhalter: false, schritte: e.schritte, tipps: e.tipps, eigene: true }
+}
+
 export function uebung(id: string): Uebung | undefined {
-  return NACH_ID.get(id)
+  const k = NACH_ID.get(id)
+  if (k) return k
+  const e = eigeneImSpeicher().find((x) => x.id === id)
+  return e && alsUebung(e)
 }
 
 /** Übungen nach Gruppe, in der Reihenfolge des Katalogs. */

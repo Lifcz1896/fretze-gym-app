@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Koerpergewicht, Profil, Satz, Session, Workout } from './types'
+import type { EigeneUebung, Koerpergewicht, Profil, Satz, Session, Workout } from './types'
 
 // Lokale Datenbank (IndexedDB) auf dem Gerät.
 export const db = new Dexie('fretze-gym') as Dexie & {
@@ -8,6 +8,7 @@ export const db = new Dexie('fretze-gym') as Dexie & {
   sessions: EntityTable<Session, 'id'>
   sets: EntityTable<Satz, 'id'>
   gewicht: EntityTable<Koerpergewicht, 'datum'>
+  eigeneUebungen: EntityTable<EigeneUebung, 'id'>
 }
 
 db.version(1).stores({
@@ -21,6 +22,11 @@ db.version(1).stores({
 // Version 2 (Phase 5d): Körpergewicht, ein Eintrag pro Tag. Bestehende Daten bleiben unverändert.
 db.version(2).stores({
   gewicht: 'datum',
+})
+
+// Version 3 (E4): eigene Übungen. Bestehende Daten bleiben unverändert.
+db.version(3).stores({
+  eigeneUebungen: 'id',
 })
 
 export const neueId = () => crypto.randomUUID()

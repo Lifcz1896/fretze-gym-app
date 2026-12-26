@@ -66,3 +66,16 @@ export interface Koerpergewicht {
 }
 
 export const STANDARD_SETS = 3
+
+/** Eine selbst erfasste Übung (ohne Figur). Wird nie ganz gelöscht, damit alte Trainings ihren Namen behalten. */
+export interface EigeneUebung {
+  id: string // 'eig-…'
+  name: string
+  gruppe: string
+  geraet?: string
+  koerpergewicht: boolean
+  schritte: string[]
+  tipps: string[]
+  erstellt: number
+  geloescht?: boolean
+}

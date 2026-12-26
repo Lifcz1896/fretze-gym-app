@@ -1,5 +1,5 @@
 import { Info } from '@phosphor-icons/react/dist/csr/Info'
-import { Figur } from './figur/Figur'
+import { Figur, hatFigur } from './figur/Figur'
 
 type Props = {
   id: string
@@ -16,7 +16,7 @@ export function AuswahlZeile({ id, name, nummer, onTippen, onInfo }: Props) {
   return (
     <div className="wahl">
       <button type="button" role="checkbox" aria-checked={gewaehlt} className="wahl__knopf" onClick={onTippen}>
-        <Figur id={id} klein />
+        {hatFigur(id) ? <Figur id={id} klein /> : <span className="figur--klein" aria-hidden />}
         <span className="wahl__name">{name}</span>
       </button>
       <button type="button" className="wahl__info" aria-label={`${name} erklären`} onClick={onInfo}>

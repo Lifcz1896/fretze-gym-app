@@ -12,12 +12,18 @@ import './styles/base.css'
 import './styles/layout.css'
 import './styles/components.css'
 import { App } from './app/App'
+import { eigeneLaden } from './data/eigeneUebungen'
 import { requestPersistentStorage } from './data/storage'
 
 void requestPersistentStorage()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Eigene Übungen zuerst laden, damit überall ihre Namen erscheinen
+void eigeneLaden()
+  .catch((e) => console.error(e))
+  .finally(() =>
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    ),
+  )

@@ -1,12 +1,20 @@
+import { useState } from 'react'
+import { Button } from '../components/Button'
 import { GrosserTitel } from '../components/GrosserTitel'
-import { uebung } from '../data/catalog'
+import { alsUebung, uebung } from '../data/catalog'
+import { db } from '../data/db'
+import { useLive } from '../data/useLive'
 import { Figur } from '../components/figur/Figur'
+import { EigeneUebungForm } from './EigeneUebungForm'
 
 type Props = { id: string; onZurueck: () => void }
 
 /** Detailansicht: erklärt eine Übung. */
 export function UebungDetail({ id, onZurueck }: Props) {
-  const u = uebung(id)
+  // Eigene Übungen live lesen, damit Änderungen sofort sichtbar sind
+  const eigen = useLive(() => db.eigeneUebungen.get(id), [id])
+  const u = eigen ? alsUebung(eigen) : uebung(id)
+  const [bearbeiten, setBearbeiten] = useState(false)
   return (
     <div className="vollbild vollbild--oben">
       <section className="screen">
@@ -18,12 +26,16 @@ export function UebungDetail({ id, onZurueck }: Props) {
         {u ? (
           <>
             <Figur id={u.id} />
-            <h2 className="label screen__abstand">So geht's</h2>
-            <ol className="schritte">
-              {(u.schritte ?? []).map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ol>
+            {(u.schritte ?? []).length > 0 && (
+              <>
+                <h2 className="label screen__abstand">So geht's</h2>
+                <ol className="schritte">
+                  {(u.schritte ?? []).map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+              </>
+            )}
             {u.tipps && u.tipps.length > 0 && (
               <>
                 <h2 className="label screen__abstand">Darauf achten</h2>
@@ -34,12 +46,21 @@ export function UebungDetail({ id, onZurueck }: Props) {
                 </ul>
               </>
             )}
+            {u.eigene && (u.schritte ?? []).length === 0 && <p className="leer leer--klein">Noch keine Erklärung erfasst.</p>}
             {u.platzhalter && <p className="label screen__abstand">Platzhalter-Text, wird mit der echten Liste ersetzt.</p>}
+            {u.eigene && (
+              <Button variante="sekundaer" className="screen__abstand" onClick={() => setBearbeiten(true)}>
+                Übung bearbeiten
+              </Button>
+            )}
           </>
         ) : (
           <p className="leer">Übung nicht gefunden.</p>
         )}
       </section>
+      {bearbeiten && u && (
+        <EigeneUebungForm bestehend={u} onZurueck={() => setBearbeiten(false)} onGespeichert={() => setBearbeiten(false)} onGeloescht={onZurueck} />
+      )}
     </div>
   )
 }
